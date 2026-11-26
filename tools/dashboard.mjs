@@ -88,6 +88,10 @@ function classify(referrer, meta = {}) {
   if (src === 'pwa' || meta.display === 'standalone') return ['Home-screen app', 'installed app'];
   if (src === 'share') return ['Shared menu', 'share link'];
   if (src) return ['Tagged link', src];
+  // The same build uploaded to a portal runs inside its iframe, on the portal's own host.
+  const at = String(meta.host || '');
+  if (/itch\.zone$|itch\.io$/i.test(at)) return ['Portal embed', 'itch.io'];
+  if (/gamejolt\.(net|com)$/i.test(at)) return ['Portal embed', 'Game Jolt'];
   const h = referrer ? host(referrer) : null;
   if (!h || OWN.test(h)) return ['Direct / unknown', 'no referrer'];
   if (SEARCH.test(h + '.')) return ['Search', h.split('.').slice(-2, -1)[0] || h];
