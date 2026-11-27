@@ -87,6 +87,8 @@ function classify(referrer, meta = {}) {
   // App launches from the home screen open ./?s=pwa (manifest start_url); standalone display is the backstop.
   if (src === 'pwa' || meta.display === 'standalone') return ['Home-screen app', 'installed app'];
   if (src === 'share') return ['Shared menu', 'share link'];
+  // Pinterest gets its own channel (one tag per pin), so seven small tags don't vanish into "Other".
+  if (src.startsWith('pinterest')) return ['Pinterest', src.replace(/^pinterest_?/, '') || 'hero pin'];
   if (src) return ['Tagged link', src];
   // The same build uploaded to a portal runs inside its iframe, on the portal's own host.
   const at = String(meta.host || '');
@@ -95,6 +97,7 @@ function classify(referrer, meta = {}) {
   const h = referrer ? host(referrer) : null;
   if (!h || OWN.test(h)) return ['Direct / unknown', 'no referrer'];
   if (SEARCH.test(h + '.')) return ['Search', h.split('.').slice(-2, -1)[0] || h];
+  if (/pinterest\.|(^|\.)pin\.it$/i.test(h)) return ['Pinterest', 'untagged (repin or app)'];
   for (const [re, name] of SOCIAL) if (re.test(h)) return ['Social', name];
   return ['Other sites', h];
 }
