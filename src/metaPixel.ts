@@ -7,6 +7,8 @@
  * real visitors. Loaded after the page itself has finished loading, so it never slows the
  * first screen. Events:
  *   PageView           every visit (Meta's default)
+ *   ViewContent        the visitor started their first game this page load ("became a player");
+ *                      the event ad sets optimise for, and the one the dashboard's "Started a game" matches
  *   SubmitApplication  a leaderboard post succeeded
  *   AddToWishlist      a menu was shared (share sheet completed, text copied or image saved)
  */
@@ -70,13 +72,23 @@ export function initMetaPixel(): void {
 }
 
 /** A standard Meta event, e.g. metaTrack('SubmitApplication'). No-op where the pixel is off. */
-export function metaTrack(event: 'SubmitApplication' | 'AddToWishlist'): void {
+export function metaTrack(event: 'SubmitApplication' | 'AddToWishlist' | 'ViewContent', params?: Record<string, string>): void {
   if (!enabled) return;
+  const send = () => (params ? window.fbq?.('track', event, params) : window.fbq?.('track', event));
   try {
     // Before the base code has loaded, queue it: the stub is created on load.
-    if (window.fbq) window.fbq('track', event);
-    else window.addEventListener('load', () => window.fbq?.('track', event), { once: true });
+    if (window.fbq) send();
+    else window.addEventListener('load', send, { once: true });
   } catch {
     /* ads measurement never affects the game */
   }
+}
+
+let playerSent = false;
+
+/** The visitor started a game. Sent once per page load: Meta counts players, not replays. */
+export function metaGameStart(): void {
+  if (playerSent) return;
+  playerSent = true;
+  metaTrack('ViewContent', { content_name: 'game_start', content_type: 'game' });
 }

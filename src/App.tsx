@@ -14,6 +14,7 @@ import {
 import { loadPrefs, loadRun, Prefs, saveRun, savePrefs, loadBest, type PersonalBest } from './engine/persist';
 import { freshSeed } from './engine/rng';
 import { trackExtra, trackGameEnd, trackGameStart, trackPick } from './telemetry';
+import { metaGameStart } from './metaPixel';
 import { playRevealSound, unlockAudio } from './sound';
 import { Table } from './components/Table';
 import { Inspiration } from './components/Inspiration';
@@ -217,6 +218,7 @@ export function App() {
     setRestoreFailed(false);
     const s = freshSeed();
     trackGameStart(s);
+    metaGameStart();
     dispatch({ type: 'start', seed: s });
     window.scrollTo(0, 0);
   }
