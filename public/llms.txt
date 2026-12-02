@@ -1,0 +1,19 @@
+# 5-Star Chef Restaurant
+
+> 5-Star Chef Restaurant is a free cooking and menu-planning game played in a web browser, with no download, no sign-up and no ads. You plan a five-course dinner (appetizer, soup, salad, main course and dessert) with $50 per guest. Each turn the host, Chef Mia, reveals a cuisine and an ingredient, and you serve a matching dish from 90 hand-illustrated dishes across six cuisines (Italian, French, Japanese, Indian, Mexican and American). Your restaurant's star rating is the average of your five dishes, so the skill is spending the budget where it buys the most rating. A game takes a minute or two, and daily, weekly, monthly and all-time leaderboards are optional. It works on phones and computers and suits all ages.
+
+## Play
+
+- [5-Star Chef Restaurant](https://starchefmia.com/): the game itself
+- [Questions answered](https://starchefmia.com/free-cooking-game/): what the game is, how to play, how the rating works, how long a game takes, leaderboards, and whether it suits kids
+
+## Menus by cuisine
+
+Each page lists all 15 dishes of one cuisine with prices and ratings, the best five-course menu for $50, and tips.
+
+- [Italian dinner menu for $50](https://starchefmia.com/cuisine/italian/)
+- [French dinner menu for $50](https://starchefmia.com/cuisine/french/)
+- [Japanese dinner menu for $50](https://starchefmia.com/cuisine/japanese/)
+- [Indian dinner menu for $50](https://starchefmia.com/cuisine/indian/): the highest-rated menu in the game, 4.76 stars for $48
+- [Mexican dinner menu for $50](https://starchefmia.com/cuisine/mexican/)
+- [American dinner menu for $50](https://starchefmia.com/cuisine/american/)

@@ -147,7 +147,8 @@ function page(cuisine) {
   const cheapCost = cheapest.reduce((s, d) => s + d.costCents, 0);
   const others = catalog.cuisines.filter((c) => c !== cuisine);
   const title = `${cuisine} Dinner Menu Game – Five Courses for $50 | 5-Star Chef Restaurant`;
-  const description = `Plan a five-course ${cuisine} dinner on a $50 budget. See all 15 ${cuisine} dishes, their prices and star ratings, and the best ${cuisine} menu you can serve. Free browser game.`;
+  // Bing wants 25-160 characters.
+  const description = `Plan a five-course ${cuisine} dinner for $50. See all 15 ${cuisine} dishes with prices and star ratings, and the best ${cuisine} menu. Free browser game.`;
   const firstImg = best.picked[0].imageSrc ? `${SITE}/${best.picked[0].imageSrc}` : `${SITE}/og-image.jpg`;
   const ups = upgrades(dishes);
   const paid = ups.filter((u) => u.extra > 0).sort((a, b) => b.perDollar - a.perDollar);
@@ -352,6 +353,7 @@ function page(cuisine) {
       <ul class="others">
         ${others.map((o) => `<li><a href="/cuisine/${slug(o)}/">${o} dinner menu for $50</a></li>`).join('\n        ')}
       </ul>
+      <p>New to the game? <a href="/free-cooking-game/">Questions about 5-Star Chef Restaurant, answered</a>.</p>
 
       <p class="fineprint">5-Star Chef Restaurant by 5 Star Studios. Dish prices and ratings are fictional game values. <a href="/privacy/">Privacy</a></p>
     </main>
@@ -377,6 +379,8 @@ const urls = [
       .join('\n');
     return `  <url>\n    <loc>${SITE}/cuisine/${slug(c)}/</loc>\n    <lastmod>${today}</lastmod>\n${imgs}\n  </url>`;
   }),
+  // The hand-written FAQ page, public/free-cooking-game/index.html.
+  `  <url>\n    <loc>${SITE}/free-cooking-game/</loc>\n    <lastmod>${today}</lastmod>\n  </url>`,
 ];
 writeFileSync(
   'public/sitemap.xml',
