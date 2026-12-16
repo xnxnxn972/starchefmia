@@ -468,6 +468,14 @@ export function Intro(props: {
  */
 /** Static pages built by tools/gen_cuisine_pages.mjs (public/cuisine/<slug>/). */
 const CUISINE_PAGES = ['Italian', 'French', 'Japanese', 'Indian', 'Mexican', 'American'];
+/** Article pages built by tools/gen_articles.mjs (public/<slug>/). */
+const MENU_GUIDES: [string, string][] = [
+  ['five-course-meal-menu', 'Five-course meal menu: the order of courses, with example menus'],
+  ['french-meal-courses', 'The courses of a French meal, in order'],
+  ['italian-meal-courses', 'Italian meal courses: antipasto, primo, secondo and dolce'],
+  ['kaiseki-dinner', 'What is a kaiseki dinner? Japanese courses explained'],
+  ['budget-dinner-party-menu', 'Dinner party menu on a budget: where to splurge and where to save'],
+];
 
 function AboutGame() {
   return (
@@ -503,11 +511,48 @@ function AboutGame() {
           </span>
         ))}
       </p>
+      <h3>Tips for a five-star menu</h3>
+      <ul>
+        <li>
+          The best dish is not always the most expensive. Ten dishes are rated a perfect 5.0, and some of them are cheap:
+          an Indian tomato shorba for $4, a Japanese spinach sesame salad for $7, a French chocolate mousse for $9.
+        </li>
+        <li>
+          Spend where a few dollars buy a whole star. Upgrading a soup or salad often adds a full star for well under $10, while
+          the priciest main courses add far less per dollar.
+        </li>
+        <li>
+          Courses can be filled in any order. If a great dessert comes up on the first turn, take it, and keep the main
+          course for later.
+        </li>
+        <li>
+          The only perfect 5.00 menu costs exactly $50: mushroom arancini, tomato shorba, spinach sesame salad, butter
+          chicken and chocolate mousse. Getting it takes the right inspirations and a little luck.
+        </li>
+      </ul>
+      <h3>Leaderboards and sharing</h3>
+      <p>
+        After each game you can post your rating under any name you like and see where it ranks today, this week, this month
+        and of all time. Posting is optional. Your personal best is kept on your device, and you can share your finished
+        menu as a picture so friends can try to beat it.
+      </p>
       <h3>Play anywhere</h3>
       <p>
         5-Star Chef Restaurant works on phones, tablets and computers with no download or sign-up. Add it to your home
-        screen to play it like an app, even offline. When your dinner is done, share your menu and star rating with friends.
+        screen to play it like an app, even offline. There are no ads, no chat and nothing to buy, so it suits all ages.
       </p>
+      <h3>Menu guides</h3>
+      <p>Planning a real dinner? These guides explain how a multi-course meal works, with menus from the game.</p>
+      <ul>
+        {MENU_GUIDES.map(([slug, label]) => (
+          <li key={slug}>
+            <a href={`./${slug}/`}>{label}</a>
+          </li>
+        ))}
+        <li>
+          <a href="./free-cooking-game/">Questions about the game, answered</a>
+        </li>
+      </ul>
       <p className="fineprint">Made by 5 Star Studios. Dish prices and ratings are fictional game values.</p>
     </section>
   );

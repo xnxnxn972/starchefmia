@@ -1179,7 +1179,8 @@ textarea {
 .about p {
   margin: 0 0 10px;
 }
-.about ol {
+.about ol,
+.about ul {
   margin: 0 0 10px;
   padding-left: 22px;
 }

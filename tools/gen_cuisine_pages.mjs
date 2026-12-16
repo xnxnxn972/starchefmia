@@ -354,6 +354,7 @@ function page(cuisine) {
         ${others.map((o) => `<li><a href="/cuisine/${slug(o)}/">${o} dinner menu for $50</a></li>`).join('\n        ')}
       </ul>
       <p>New to the game? <a href="/free-cooking-game/">Questions about 5-Star Chef Restaurant, answered</a>.</p>
+      <p>Planning a real dinner? Read our guides to a <a href="/five-course-meal-menu/">five-course meal menu</a>, <a href="/french-meal-courses/">French meal courses</a>, <a href="/italian-meal-courses/">Italian meal courses</a>, <a href="/kaiseki-dinner/">kaiseki</a> and a <a href="/budget-dinner-party-menu/">dinner party on a budget</a>.</p>
 
       <p class="fineprint">5-Star Chef Restaurant by 5 Star Studios. Dish prices and ratings are fictional game values. <a href="/privacy/">Privacy</a></p>
     </main>

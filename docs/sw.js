@@ -11,20 +11,18 @@
  *  - Google Fonts: cached after first use so typography survives offline.
  *  - Anything else cross-origin (the Supabase play log) is never touched.
  */
-const VERSION = '202612021549';
+const VERSION = '202612160956';
 const PRECACHE = [
   "./",
   "./0f1a49c8e92805c2d00c9f28f9600715.txt",
   "./apple-touch-icon.png",
-  "./assets/index-CpVpm_9B.css",
-  "./assets/index-CZzzVVHK.js",
+  "./assets/index-D696PdBX.css",
+  "./assets/index-FBJa0OuV.js",
   "./favicon-48.png",
   "./favicon.ico",
   "./fonts/fraunces-latin.woff2",
   "./fonts/inter-latin.woff2",
-  "./free-cooking-game/index.html",
   "./icon-192.png",
-  "./llms.txt",
   "./manifest.webmanifest",
   "./privacy/index.html",
   "./scene/table-mia-640.webp",
