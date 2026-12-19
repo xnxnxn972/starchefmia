@@ -25,6 +25,8 @@ import { LeaderboardScreen } from './components/LeaderboardScreen';
 import { CHEF_NAME, TIMING } from './config';
 import { inspirationAnnouncement, miaFor } from './copy';
 import { formatStars, scoreHundredths } from './engine/engine';
+import { loadStars, unlockedIds } from './engine/progress';
+import { StarProgress } from './components/Progress';
 
 interface State {
   run: RunState | null;
@@ -37,7 +39,7 @@ interface State {
 }
 
 type Action =
-  | { type: 'start'; seed: number }
+  | { type: 'start'; seed: number; unlocked: string[] }
   | { type: 'select'; id: string | null }
   | { type: 'commit'; id: string }
   | { type: 'servingDone' }
@@ -48,7 +50,7 @@ function reducer(state: State, action: Action): State {
   const run = state.run;
   switch (action.type) {
     case 'start': {
-      const r = newRun(action.seed);
+      const r = newRun(action.seed, action.unlocked);
       return { run: r, selected: null, lastServed: null, announce: '', prevOffer: null };
     }
     case 'select':
@@ -219,7 +221,7 @@ export function App() {
     const s = freshSeed();
     trackGameStart(s);
     metaGameStart();
-    dispatch({ type: 'start', seed: s });
+    dispatch({ type: 'start', seed: s, unlocked: unlockedIds(loadStars().totalHundredths) });
     window.scrollTo(0, 0);
   }
 
@@ -413,7 +415,11 @@ export function Intro(props: {
 }) {
   // Read after mount so the first render matches the pre-rendered HTML exactly (hydration).
   const [best, setBest] = useState<PersonalBest | null>(null);
-  useEffect(() => setBest(loadBest()), []);
+  const [stars, setStars] = useState<number | null>(null);
+  useEffect(() => {
+    setBest(loadBest());
+    setStars(loadStars().totalHundredths);
+  }, []);
   const preview = ['in-main-02', 'fr-soup-02', 'it-appetizer-01', 'mx-salad-02', 'jp-dessert-02'];
   return (
     <main className="intro">
@@ -451,6 +457,7 @@ export function Intro(props: {
           </button>
         </div>
         {best && <p className="best-line">Personal best: {formatStars(best.hundredths)} / 5</p>}
+        {stars !== null && <StarProgress totalHundredths={stars} />}
         <p className="fineprint">
           Prices and ratings are fictional game values. <a href="./privacy/">Privacy</a>
         </p>
@@ -530,6 +537,12 @@ function AboutGame() {
           chicken and chocolate mousse. Getting it takes the right inspirations and a little luck.
         </li>
       </ul>
+      <h3>Collect stars, unlock reward dishes</h3>
+      <p>
+        Every finished game adds its rating to your total stars, saved on your device. Reach 50, 100, 200, 500 and 1,000
+        stars to unlock five reward dishes, one for each course, from a lemon tart to Chef Mia’s chicken biryani. Each
+        one gives more stars per dollar than the regular menu, and it joins the dishes Chef Mia can offer you.
+      </p>
       <h3>Leaderboards and sharing</h3>
       <p>
         After each game you can post your rating under any name you like and see where it ranks today, this week, this month

@@ -15,6 +15,8 @@ export interface Dish {
   imageAlt: string;
   artStatus: 'reference-example' | 'not-generated' | 'ready';
   imagePrompt?: string; // in the JSON for future art; stripped from the shipped bundle (vite.config.ts)
+  /** Unlockable dishes only: total stars a player needs before this dish can be offered. */
+  unlockStars?: number;
 }
 
 export interface Ingredient {
@@ -37,6 +39,12 @@ export interface Catalog {
   cuisines: string[];
   ingredients: Ingredient[];
   dishes: Dish[];
+  /**
+   * Reward dishes, unlocked by total stars earned across games (src/engine/progress.ts).
+   * Kept out of `dishes` so the base game, the reserve rule, the SEO pages and the fixtures
+   * are unchanged. An unlocked dish joins every existing pair of its cuisine and ingredients.
+   */
+  unlockables: Dish[];
   supportedPairs: SupportedPair[];
 }
 
@@ -61,7 +69,11 @@ export const COURSE_SHORT: Record<Course, string> = {
 
 export const catalog = raw as unknown as Catalog;
 
-export const dishById = new Map<string, Dish>(catalog.dishes.map((d) => [d.id, d]));
+export const dishById = new Map<string, Dish>([...catalog.dishes, ...catalog.unlockables].map((d) => [d.id, d]));
+
+/** Reward dishes, cheapest milestone first. */
+export const UNLOCKABLES: Dish[] = [...catalog.unlockables].sort((a, b) => a.unlockStars! - b.unlockStars!);
+export const unlockableIds = new Set(UNLOCKABLES.map((d) => d.id));
 export const ingredientLabel = new Map<string, string>(catalog.ingredients.map((i) => [i.id, i.label]));
 
 export function getDish(id: string): Dish {
@@ -70,7 +82,11 @@ export function getDish(id: string): Dish {
   return d;
 }
 
-/** Cheapest global catalog cost per course — the completion reserve building block. */
+/**
+ * Cheapest base-catalog cost per course — the completion reserve building block. Reward dishes
+ * are left out on purpose: the reserve stays the same for every player (a cheaper unlocked
+ * dish only means a player could have kept a little less aside).
+ */
 export const minCostByCourse: Record<Course, number> = COURSES.reduce(
   (acc, c) => {
     acc[c] = Math.min(...catalog.dishes.filter((d) => d.course === c).map((d) => d.costCents));
@@ -111,6 +127,18 @@ export function validateCatalog(cat: Catalog = catalog): string[] {
       else if (d.cuisine !== p.cuisine || !d.ingredientTags.includes(p.ingredient))
         errors.push(`pair ${key}: dish ${id} does not match`);
     }
+  }
+  const pairKeys = new Set(cat.supportedPairs.map((p) => `${p.cuisine}|${p.ingredient}`));
+  for (const d of cat.unlockables ?? []) {
+    if (ids.has(d.id)) errors.push(`duplicate id ${d.id}`);
+    ids.add(d.id);
+    if (!COURSES.includes(d.course)) errors.push(`${d.id}: bad course ${d.course}`);
+    if (!cuisines.has(d.cuisine)) errors.push(`${d.id}: unknown cuisine ${d.cuisine}`);
+    if (!Number.isInteger(d.unlockStars) || d.unlockStars! <= 0) errors.push(`${d.id}: bad unlockStars`);
+    if (!Number.isInteger(d.costCents) || d.costCents <= 0) errors.push(`${d.id}: bad cost`);
+    if (!Number.isInteger(d.ratingTenths) || d.ratingTenths < 30 || d.ratingTenths > 50) errors.push(`${d.id}: bad rating`);
+    // It is offered through existing pairs only, so every tag must already be a pair of its cuisine.
+    for (const t of d.ingredientTags) if (!pairKeys.has(`${d.cuisine}|${t}`)) errors.push(`${d.id}: no ${d.cuisine}|${t} pair`);
   }
   return errors;
 }

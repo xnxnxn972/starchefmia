@@ -1516,3 +1516,86 @@ textarea {
 .fineprint a {
   color: var(--aubergine);
 }
+
+/* ---------- total stars and reward dishes (src/components/Progress.tsx) ---------- */
+.star-progress {
+  width: 100%;
+  max-width: 420px;
+  margin: 10px auto 4px;
+  text-align: center;
+}
+.star-total {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+.star-total .ico,
+.star-total svg {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+  color: var(--gold, #c9952b);
+}
+.star-gained {
+  color: var(--ink-2);
+}
+.star-bar {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(90, 35, 67, 0.12);
+  overflow: hidden;
+}
+.star-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e0b04a, #c9952b);
+}
+.star-next {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+.unlock-banner {
+  width: 100%;
+  margin: 12px 0 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff6df;
+  border: 1px solid #e8c873;
+  text-align: left;
+}
+.unlock-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.unlock-item + .unlock-item {
+  margin-top: 10px;
+}
+.unlock-item p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.unlock-art {
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+.unlock-art .dish-art,
+.unlock-art img {
+  width: 64px;
+  height: 64px;
+}
+.reward-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #fff1c9;
+  color: #7a5410;
+  font-size: 0.7rem;
+  font-weight: 600;
+  vertical-align: 0.1em;
+}

@@ -2,7 +2,7 @@
  * Pure game engine. No DOM, no timers, no randomness outside the seeded RNG stored in state.
  * Every function returns a new state; callers persist whatever comes back.
  */
-import { catalog, COURSES, Course, Dish, getDish, minCostByCourse, SupportedPair } from './catalog';
+import { catalog, COURSES, Course, Dish, getDish, minCostByCourse, SupportedPair, UNLOCKABLES, unlockableIds } from './catalog';
 import { nextFloat } from './rng';
 
 export type RunPhase =
@@ -30,6 +30,8 @@ export interface RunState {
   picks: string[];
   offer: Offer | null;
   phase: RunPhase;
+  /** Reward dishes this player had unlocked when the run started (fixed for the whole run). */
+  unlocked?: string[];
 }
 
 export const PICKS = catalog.config.picks;
@@ -109,10 +111,20 @@ interface Candidate {
   legal: string[];
 }
 
+/** A pair's dishes for this run: the base dishes plus any unlocked reward dish of that cuisine and ingredient. */
+export function pairDishIds(run: RunState, pair: SupportedPair): string[] {
+  const unlocked = run.unlocked ?? [];
+  if (unlocked.length === 0) return pair.dishIds;
+  const extra = UNLOCKABLES.filter(
+    (d) => unlocked.includes(d.id) && d.cuisine === pair.cuisine && d.ingredientTags.includes(pair.ingredient),
+  ).map((d) => d.id);
+  return extra.length ? [...pair.dishIds, ...extra] : pair.dishIds;
+}
+
 export function candidatePairs(run: RunState): Candidate[] {
   const open = new Set(openCourses(run));
   return catalog.supportedPairs.map((pair) => {
-    const matching = pair.dishIds.filter((id) => open.has(getDish(id).course) && !run.picks.includes(id));
+    const matching = pairDishIds(run, pair).filter((id) => open.has(getDish(id).course) && !run.picks.includes(id));
     const legal = matching.filter((id) => isLegal(run, id));
     return { pair, matching, legal };
   });
@@ -148,7 +160,7 @@ export function drawOffer(run: RunState): { offer: Offer; rng: number } | null {
   };
 }
 
-export function newRun(seed: number): RunState {
+export function newRun(seed: number, unlocked: string[] = []): RunState {
   const base: RunState = {
     stateVersion: 1,
     catalogVersion: catalog.catalogVersion,
@@ -159,6 +171,7 @@ export function newRun(seed: number): RunState {
     picks: [],
     offer: null,
     phase: 'revealing',
+    unlocked: unlocked.filter((id) => unlockableIds.has(id)),
   };
   const drawn = drawOffer(base);
   if (!drawn) throw new Error('Catalog produced no opening offer');
@@ -236,6 +249,11 @@ export function sanitizeRestored(value: unknown): RunState | null {
   if (r.stateVersion !== 1 || r.catalogVersion !== catalog.catalogVersion) return null;
   if (!Array.isArray(r.picks) || r.picks.length > PICKS) return null;
   if (!['serving', 'revealing', 'choosing', 'results'].includes(r.phase)) return null;
+  const unlocked = r.unlocked ?? [];
+  if (!Array.isArray(unlocked) || unlocked.some((id) => !unlockableIds.has(id))) return null;
+  // A reward dish can only be on the table or on offer if it was unlocked for this run.
+  const allowed = (id: string) => !unlockableIds.has(id) || unlocked.includes(id);
+  if (!r.picks.every(allowed) || (r.offer && !r.offer.dishIds.every(allowed))) return null;
   try {
     const courses = new Set<Course>();
     let spent = 0;

@@ -1,4 +1,4 @@
-import { COURSE_LABEL, getDish } from '../engine/catalog';
+import { COURSE_LABEL, getDish, unlockableIds } from '../engine/catalog';
 import { formatMoney, formatRating, isLegal, RunState } from '../engine/engine';
 import { DishArt } from '../art/FoodArt';
 import { StarIcon } from '../art/icons';
@@ -41,7 +41,10 @@ export function Offers({ run, selected, disabled, onSelect }: Props) {
                   <DishArt dish={d} />
                 </span>
                 <span className="offer-main">
-                  <span className="offer-name">{d.name}</span>
+                  <span className="offer-name">
+                    {d.name}
+                    {unlockableIds.has(d.id) && <span className="reward-tag">Reward dish</span>}
+                  </span>
                   <span className="offer-course">
                     {COURSE_LABEL[d.course]} · {d.cuisine}
                   </span>

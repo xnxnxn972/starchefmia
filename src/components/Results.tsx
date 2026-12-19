@@ -5,7 +5,9 @@ import { loadBest, PersonalBest, recordBest } from '../engine/persist';
 import { Table } from './Table';
 import { StarIcon } from '../art/icons';
 import { copyText, downloadBlob, nativeShare, shareImage, shareText } from '../share';
-import { trackShare } from '../telemetry';
+import { trackExtra, trackShare } from '../telemetry';
+import { creditGame, unlockedIds, wholeStars } from '../engine/progress';
+import { StarProgress, UnlockBanner } from './Progress';
 import { metaTrack } from '../metaPixel';
 
 interface Props {
@@ -47,6 +49,14 @@ export function Results({ run, restaurantName, onRestaurantName, onCookAgain, on
     isSameRecord ||
     hundredths > prevBest.hundredths ||
     (hundredths === prevBest.hundredths && saved > prevBest.savedCents);
+
+  // Add this game to the player's total stars (once per game, even across refreshes).
+  const [credit] = useState(() => creditGame(run.seed, hundredths));
+  useEffect(() => {
+    trackExtra('stars_total', wholeStars(credit.after));
+    trackExtra('unlocked_count', unlockedIds(credit.after).length);
+    if (credit.newlyUnlocked.length) trackExtra('new_unlocks', credit.newlyUnlocked.map((d) => d.id));
+  }, [run.seed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     recordBest({ hundredths, savedCents: saved, dishIds: run.picks, date: new Date().toISOString().slice(0, 10) });
@@ -117,6 +127,9 @@ export function Results({ run, restaurantName, onRestaurantName, onCookAgain, on
           )}
         </p>
       </div>
+
+      <UnlockBanner dishes={credit.newlyUnlocked} />
+      <StarProgress totalHundredths={credit.after} gained={credit.counted ? credit.after - credit.before : undefined} />
 
       {/* Actions right under the score, so Cook again is above the fold; menu details follow. */}
       <label className="name-field">
