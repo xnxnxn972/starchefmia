@@ -216,6 +216,28 @@ function aggregate(games, loads) {
   const returning = g.filter((r) => Number(r.meta?.player_visits) > 1).length;
   const players = new Set(g.map((r) => r.meta?.player_id).filter(Boolean)).size;
 
+  // Next-day return: of players whose first game was before yesterday (UTC), how many played
+  // again on the UTC day after their first. player_id lives in the browser, so a player who
+  // switches browsers (e.g. Facebook's in-app browser -> Safari) counts as new: a floor.
+  const DAY = 86400000;
+  const today = Math.floor(Date.now() / DAY);
+  const daysByPlayer = new Map();
+  for (const r of g) {
+    const id = r.meta?.player_id;
+    if (!id) continue;
+    const d = Math.floor(Date.parse(r.created_at) / DAY);
+    if (!daysByPlayer.has(id)) daysByPlayer.set(id, new Set());
+    daysByPlayer.get(id).add(d);
+  }
+  let d1Eligible = 0;
+  let d1Returned = 0;
+  for (const days of daysByPlayer.values()) {
+    const first = Math.min(...days);
+    if (first + 1 >= today) continue; // the next day isn't over yet
+    d1Eligible++;
+    if (days.has(first + 1)) d1Returned++;
+  }
+
   return {
     excludedScanners: scanners,
     totals: {
@@ -235,6 +257,8 @@ function aggregate(games, loads) {
       installs: g.filter((r) => r.meta?.installed === true).length,
       players,
       returningGameShare: g.length ? returning / g.length : 0,
+      nextDayEligible: d1Eligible,
+      nextDayReturned: d1Returned,
     },
     funnel: [
       ['Arrived', visits.length],
@@ -341,7 +365,8 @@ ${tile('Time per game', `${Math.round(t.medianActiveS)}s`, 'median, tab visible'
 ${tile('Hours played', t.hoursPlayed.toFixed(1))}
 ${tile('Average score', t.avgScore == null ? '–' : t.avgScore.toFixed(2), 'finished games')}
 ${tile('Shares', t.sharedGames, t.games ? `${pct(t.sharedGames / t.games)} of games` : '')}
-${tile('Players', t.players, `${pct(t.returningGameShare)} of games by returning players`)}
+${tile('Players', t.players, `${pct(t.returningGameShare)} of games after a page reload or revisit`)}
+${tile('Next-day return', t.nextDayEligible ? `${((t.nextDayReturned / t.nextDayEligible) * 100).toFixed(1)}%` : '–', `${t.nextDayReturned} of ${t.nextDayEligible} players played again the day after their first (UTC)`)}
 ${tile('Home-screen app', t.appVisits, `visits from the installed app · ${t.installs} installs seen`)}
 </div>
 <div class="grid">
