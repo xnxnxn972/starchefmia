@@ -1,4 +1,4 @@
-# 5-Star Chef Restaurant
+# Chef Mia’s 5-Star Restaurant
 
 A mobile-first web game by 5 Star Studios. You have $50 per guest to build a five-course opening-night dinner. Each turn, Chef Mia's "Today's inspiration" shows a cuisine and an ingredient; you pick a matching dish for any open course. After five picks, the restaurant's rating is the plain average of the five dish ratings.
 
@@ -101,7 +101,7 @@ Not tested: real iOS/Android devices, native share sheets, or a screen reader en
 
 ## Installable app (PWA)
 
-- **Manifest:** `public/manifest.webmanifest` sets the name "Star Chef", standalone display and portrait orientation. Its start address is `./?s=pwa`, so every launch from the home screen arrives tagged.
+- **Manifest:** `public/manifest.webmanifest` sets the short name "Chef Mia", standalone display and portrait orientation. Its start address is `./?s=pwa`, so every launch from the home screen arrives tagged.
 - **Icons:** cropped from Chef Mia's portrait in the scene art: 192, 512, a maskable 512 for Android shapes, the 180px apple-touch-icon and a favicon.
 - **Offline play:** `docs/sw.js` is generated at build time from `sw-template.js` by a small plugin in `vite.config.ts`, which stamps it with that release's version and file list.
   - **Page:** network first, so a new release appears at once.

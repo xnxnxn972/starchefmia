@@ -24,7 +24,7 @@ describe('share text', () => {
       [
         'Xnxnxn ⭐ 4.68 / 5',
         '🦐🍅🌽🍛🍫',
-        'I built a five-course dinner with Chef Mia at 5-Star Chef Restaurant. Can you beat my menu?',
+        'I cooked for Chef Mia. Can you beat my menu?',
         'https://starchefmia.com/?s=share',
       ].join('\n'),
     );

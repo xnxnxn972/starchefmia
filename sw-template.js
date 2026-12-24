@@ -1,5 +1,5 @@
 /*
- * Service worker for 5-Star Chef Restaurant. GENERATED at build time from
+ * Service worker for Chef Mia’s 5-Star Restaurant. GENERATED at build time from
  * sw-template.js (vite.config.ts fills in VERSION and PRECACHE); do not edit docs/sw.js.
  *
  *  - Page (navigations): network first, so a new release is picked up at once;

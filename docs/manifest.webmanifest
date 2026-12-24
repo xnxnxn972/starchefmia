@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "5-Star Chef Restaurant",
-  "short_name": "Star Chef",
+  "name": "Chef Mia’s 5-Star Restaurant",
+  "short_name": "Chef Mia",
   "description": "Build a five-course opening-night dinner within $50 with Chef Mia, and see your restaurant's star rating.",
   "start_url": "./?s=pwa",
   "scope": "./",

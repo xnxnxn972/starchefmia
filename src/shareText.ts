@@ -78,7 +78,7 @@ export function shareText(picks: string[], restaurantName: string): string {
   return [
     `${who} ⭐ ${formatStars(scoreHundredths(picks))} / 5`,
     emojiRow(picks),
-    'I built a five-course dinner with Chef Mia at 5-Star Chef Restaurant. Can you beat my menu?',
+    'I cooked for Chef Mia. Can you beat my menu?',
     SHARE_URL,
   ].join('\n');
 }

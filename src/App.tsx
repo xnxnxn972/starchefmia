@@ -428,7 +428,9 @@ export function Intro(props: {
         <div className="brand">
           <ToqueIcon />
           <h1>
-            <span className="brand-name">5-Star Chef Restaurant</span>
+            <span className="brand-name">
+              Chef Mia’s <span className="nowrap">5-Star Restaurant</span>
+            </span>
           </h1>
           <p className="brand-studio">by {catalog.studio}</p>
         </div>
@@ -551,8 +553,9 @@ function AboutGame() {
       </p>
       <h3>Play anywhere</h3>
       <p>
-        5-Star Chef Restaurant works on phones, tablets and computers with no download or sign-up. Add it to your home
-        screen to play it like an app, even offline. There are no ads, no chat and nothing to buy, so it suits all ages.
+        Chef Mia’s 5-Star Restaurant works on phones, tablets and computers with no download or sign-up. Add it to your home
+        screen to play it like an app, even offline. There are no ads, no chat and nothing to buy, so it suits all ages. To
+        find it again, or to tell a friend, the address is starchefmia.com.
       </p>
       <h3>Menu guides</h3>
       <p>Planning a real dinner? These guides explain how a multi-course meal works, with menus from the game.</p>
@@ -564,6 +567,9 @@ function AboutGame() {
         ))}
         <li>
           <a href="./free-cooking-game/">Questions about the game, answered</a>
+        </li>
+        <li>
+          <a href="./chef-mia/">Meet Chef Mia, your host</a>
         </li>
       </ul>
       <p className="fineprint">Made by 5 Star Studios. Dish prices and ratings are fictional game values.</p>

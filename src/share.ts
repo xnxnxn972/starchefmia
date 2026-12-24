@@ -88,8 +88,8 @@ export async function shareImage(picks: string[], restaurantName: string): Promi
     // Fallback art is only needed if a real image is missing; it's cheap, so prepare it for every row.
     Promise.all(dishes.map((d) => loadImage(placeholderSrc(d.course)))),
   ]);
-  const rowH = 160;
-  let y = 480;
+  const rowH = 156;
+  let y = 462;
   dishes.forEach((d, i) => {
     ctx.fillStyle = '#fffaf2';
     roundRect(ctx, 70, y, W - 140, rowH - 18, 28);
@@ -132,9 +132,13 @@ export async function shareImage(picks: string[], restaurantName: string): Promi
   });
 
   ctx.textAlign = 'center';
+  // The picture travels without its link (saved, screenshotted, forwarded), so it carries the address.
+  ctx.fillStyle = '#5a2343';
+  ctx.font = `700 38px ${sans}`;
+  ctx.fillText('Play free at starchefmia.com', W / 2, H - 78);
   ctx.fillStyle = '#8a7480';
-  ctx.font = `500 28px ${sans}`;
-  ctx.fillText(`by ${catalog.studio} · fictional prices and ratings`, W / 2, H - 52);
+  ctx.font = `500 24px ${sans}`;
+  ctx.fillText(`by ${catalog.studio} · fictional prices and ratings`, W / 2, H - 38);
 
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'));
 }

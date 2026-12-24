@@ -1,5 +1,5 @@
 /*
- * Service worker for 5-Star Chef Restaurant. GENERATED at build time from
+ * Service worker for Chef Mia’s 5-Star Restaurant. GENERATED at build time from
  * sw-template.js (vite.config.ts fills in VERSION and PRECACHE); do not edit docs/sw.js.
  *
  *  - Page (navigations): network first, so a new release is picked up at once;
@@ -11,13 +11,13 @@
  *  - Google Fonts: cached after first use so typography survives offline.
  *  - Anything else cross-origin (the Supabase play log) is never touched.
  */
-const VERSION = '202612191006';
+const VERSION = '202612240821';
 const PRECACHE = [
   "./",
   "./0f1a49c8e92805c2d00c9f28f9600715.txt",
   "./apple-touch-icon.png",
-  "./assets/index-C1JQWn-W.js",
-  "./assets/index-Kq_dPOWy.css",
+  "./assets/index-9feeu1Yt.css",
+  "./assets/index-BiE2LTao.js",
   "./favicon-48.png",
   "./favicon.ico",
   "./fonts/fraunces-latin.woff2",

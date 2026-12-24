@@ -171,6 +171,9 @@ textarea {
   color: var(--aubergine);
   letter-spacing: -0.01em;
 }
+.brand-name .nowrap {
+  white-space: nowrap;
+}
 .brand-studio {
   margin: 6px 0 0;
   color: var(--ink-2);
@@ -1117,7 +1120,8 @@ textarea {
   align-items: center;
 }
 .intro-scene .brand-name {
-  font-size: clamp(1.6rem, 7.5vw, 2.4rem);
+  /* Sized so the full name stays on one line on phones. */
+  font-size: clamp(1.15rem, 6vw, 2.4rem);
 }
 .intro .scene {
   margin-top: calc(-1 * max(16px, env(safe-area-inset-top)));

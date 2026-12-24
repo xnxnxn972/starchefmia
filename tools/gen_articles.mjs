@@ -123,7 +123,7 @@ const ARTICLES = [
       <p>Only one course should need last-minute cooking. Soups reheat well, salads can be prepared and dressed at the last moment, and most desserts (mousse, panna cotta, rice pudding) are better made the day before.</p>
 
       <h2>Example five-course menus</h2>
-      <p>These menus come from <a href="/">5-Star Chef Restaurant</a>, a free game where you plan exactly this kind of dinner: one appetizer, soup, salad, main course and dessert, with $50 per guest. Each dish has a fictional price and star rating, so each menu below is the highest-rated dinner its cuisine can make within the budget.</p>
+      <p>These menus come from <a href="/">Chef Mia’s 5-Star Restaurant</a>, a free game where you plan exactly this kind of dinner: one appetizer, soup, salad, main course and dessert, with $50 per guest. Each dish has a fictional price and star rating, so each menu below is the highest-rated dinner its cuisine can make within the budget.</p>
       ${['Italian', 'French', 'Japanese', 'Indian', 'Mexican', 'American']
         .map((c) => {
           const m = bestMenu(c);
@@ -138,7 +138,7 @@ const ARTICLES = [
       <p>Notice the pattern: the soup and salad are cheap but excellent, which frees money for the appetizer and main. That is the same trade-off every host makes at home.</p>
 
       <h2>Try planning one</h2>
-      <p>Want to practise? In 5-Star Chef Restaurant, Chef Mia reveals a cuisine and an ingredient each turn, and you choose which dish to serve for which course. A game takes about two minutes and is free in your browser, with no download.</p>
+      <p>Want to practise? In Chef Mia’s 5-Star Restaurant, Chef Mia reveals a cuisine and an ingredient each turn, and you choose which dish to serve for which course. A game takes about two minutes and is free in your browser, with no download.</p>
       <p><a class="cta" href="{PLAY}">Plan a five-course dinner – play free</a></p>`,
     faq: [
       ['What are the 5 courses of a meal in order?', 'Appetizer (hors d\'oeuvre), soup, salad, main course (the entrée in the US) and dessert. In many European dinners the salad comes after the main course instead.'],
@@ -211,7 +211,7 @@ const ARTICLES = [
       </ul>
 
       <h2>A French five-course menu to try</h2>
-      <p>In <a href="/">5-Star Chef Restaurant</a>, a free browser game about planning a five-course dinner for $50 per guest, the French kitchen has 15 dishes. This is the highest-rated French menu that fits the budget. (The game uses the American course order, with soup and salad before the main.)</p>
+      <p>In <a href="/">Chef Mia’s 5-Star Restaurant</a>, a free browser game about planning a five-course dinner for $50 per guest, the French kitchen has 15 dishes. This is the highest-rated French menu that fits the budget. (The game uses the American course order, with soup and salad before the main.)</p>
       ${menuTable(bestMenu('French'), `The best French dinner in the game. <a href="/cuisine/french/">See all 15 French dishes</a>`)}
       <p>The chocolate mousse is the star: a perfect five-star dessert that costs less than the crème brûlée. Can you build a better French dinner when Chef Mia chooses the ingredients?</p>
       <p><a class="cta" href="{PLAY}">Cook a French dinner – play free</a></p>`,
@@ -287,7 +287,7 @@ const ARTICLES = [
       </ul>
 
       <h2>An Italian five-course menu to try</h2>
-      <p>In <a href="/">5-Star Chef Restaurant</a>, a free game where you plan a five-course dinner (appetizer, soup, salad, main course and dessert) for $50 per guest, the Italian kitchen has 15 dishes. This is the highest-rated Italian menu within the budget:</p>
+      <p>In <a href="/">Chef Mia’s 5-Star Restaurant</a>, a free game where you plan a five-course dinner (appetizer, soup, salad, main course and dessert) for $50 per guest, the Italian kitchen has 15 dishes. This is the highest-rated Italian menu within the budget:</p>
       ${menuTable(bestMenu('Italian'), `The best Italian dinner in the game. <a href="/cuisine/italian/">See all 15 Italian dishes</a>`)}
       <p>Just like a real Italian host on a budget, the best menu saves on the main (a simple spaghetti pomodoro) and spends on the antipasto: mushroom arancini, a perfect five-star dish.</p>
       <p><a class="cta" href="{PLAY}">Cook an Italian dinner – play free</a></p>`,
@@ -348,7 +348,7 @@ const ARTICLES = [
       <p>Both are chef-chosen menus, but they are different things. <em>Omakase</em> ("I leave it to you") is most associated with sushi counters, where the chef serves piece after piece. Kaiseki is a whole seasonal meal across many cooking techniques: raw, grilled, simmered, steamed and fried.</p>
 
       <h2>A simpler Japanese dinner at home</h2>
-      <p>You don't need ten courses to borrow the kaiseki spirit: small portions, one seasonal ingredient, a mix of cooking methods and care in how each plate looks. In <a href="/">5-Star Chef Restaurant</a>, a free game about planning a five-course dinner for $50 per guest, the Japanese kitchen offers a casual Western-style five-course version. It is not kaiseki, but it follows the same idea of small courses with contrast:</p>
+      <p>You don't need ten courses to borrow the kaiseki spirit: small portions, one seasonal ingredient, a mix of cooking methods and care in how each plate looks. In <a href="/">Chef Mia’s 5-Star Restaurant</a>, a free game about planning a five-course dinner for $50 per guest, the Japanese kitchen offers a casual Western-style five-course version. It is not kaiseki, but it follows the same idea of small courses with contrast:</p>
       ${menuTable(bestMenu('Japanese'), `The best Japanese dinner in the game. <a href="/cuisine/japanese/">See all 15 Japanese dishes</a>`)}
       <p>The spinach sesame salad, a perfect five stars for $7, is one of the best-value dishes in the whole game.</p>
       <p><a class="cta" href="{PLAY}">Plan a Japanese dinner – play free</a></p>`,
@@ -400,7 +400,7 @@ const ARTICLES = [
       <p>Cheap courses are often the ones that improve overnight: soups, braises and chilled desserts. Cooking ahead also saves money in a less obvious way. Without last-minute panic, there's no emergency shopping trip.</p>
 
       <h2>The game version: five courses, $50 a head</h2>
-      <p><a href="/">5-Star Chef Restaurant</a> is a free browser game built around exactly this problem. You have $50 per guest to serve five courses, every dish has a price and a star rating, and your restaurant's rating is the average of the five. The prices are fictional, but the lesson is real. Here's what the best players learn:</p>
+      <p><a href="/">Chef Mia’s 5-Star Restaurant</a> is a free browser game built around exactly this problem. You have $50 per guest to serve five courses, every dish has a price and a star rating, and your restaurant's rating is the average of the five. The prices are fictional, but the lesson is real. Here's what the best players learn:</p>
       <ul class="tips">
         <li><strong>The best dish is often not the most expensive.</strong> A $4 tomato shorba is rated a perfect 5.0, while some $10 soups rate 4.7.</li>
         <li><strong>Upgrades are not equal.</strong> Swapping a 3.9 cucumber salad for a 5.0 spinach sesame salad costs $3. Swapping a 4.7 main for a 5.0 main can cost $9.</li>
@@ -442,12 +442,12 @@ function page(a) {
         author: { '@type': 'Organization', name: '5 Star Studios', url: `${SITE}/` },
         publisher: { '@type': 'Organization', name: '5 Star Studios', url: `${SITE}/` },
         mainEntityOfPage: url,
-        isPartOf: { '@type': 'WebSite', name: '5-Star Chef Restaurant', url: `${SITE}/` },
+        isPartOf: { '@type': 'WebSite', name: 'Chef Mia’s 5-Star Restaurant', url: `${SITE}/` },
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: '5-Star Chef Restaurant', item: `${SITE}/` },
+          { '@type': 'ListItem', position: 1, name: 'Chef Mia’s 5-Star Restaurant', item: `${SITE}/` },
           { '@type': 'ListItem', position: 2, name: a.short, item: url },
         ],
       },
@@ -470,7 +470,7 @@ function page(a) {
     <meta name="theme-color" content="#5a2343" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="article" />
-    <meta property="og:site_name" content="5-Star Chef Restaurant" />
+    <meta property="og:site_name" content="Chef Mia’s 5-Star Restaurant" />
     <meta property="og:title" content="${esc(a.title)}" />
     <meta property="og:description" content="${esc(a.description)}" />
     <meta property="og:url" content="${url}" />
@@ -513,7 +513,7 @@ function page(a) {
   </head>
   <body>
     <main>
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">5-Star Chef Restaurant</a> › ${esc(a.short)}</nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Chef Mia’s 5-Star Restaurant</a> › ${esc(a.short)}</nav>
       <article>
       <h1>${esc(a.h1)}</h1>
       <p class="byline">By 5 Star Studios · ${new Date(PUBLISHED).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</p>
@@ -532,7 +532,7 @@ function page(a) {
         <li><a href="/free-cooking-game/">About the free cooking game</a></li>
       </ul>
 
-      <p class="fineprint">5-Star Chef Restaurant by 5 Star Studios. Dish prices and ratings in the example menus are fictional game values. <a href="/privacy/">Privacy</a></p>
+      <p class="fineprint">Chef Mia’s 5-Star Restaurant by 5 Star Studios. Dish prices and ratings in the example menus are fictional game values. <a href="/privacy/">Privacy</a></p>
     </main>
   </body>
 </html>

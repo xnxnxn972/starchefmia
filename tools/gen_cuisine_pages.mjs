@@ -18,7 +18,7 @@ const COURSE_PLURAL = { appetizer: 'Appetizers', soup: 'Soups', salad: 'Salads',
 /** Hand-written intros: one true paragraph per cuisine about its dishes in the game. */
 const INTRO = {
   Italian:
-    'From crisp tomato bruschetta to coffee-soaked tiramisu, the Italian kitchen in 5-Star Chef Restaurant is built on tomato, lemon, mushroom and slow-cooked beef. Its best dishes are expensive: the braised beef costs almost half the budget, so an Italian five-star dinner is a lesson in where to splurge.',
+    'From crisp tomato bruschetta to coffee-soaked tiramisu, the Italian kitchen in Chef Mia’s 5-Star Restaurant is built on tomato, lemon, mushroom and slow-cooked beef. Its best dishes are expensive: the braised beef costs almost half the budget, so an Italian five-star dinner is a lesson in where to splurge.',
   French:
     'The French menu leans on cream, cheese, mushrooms and butter: gougères, French onion soup, a silky mushroom velouté and a classic beef bourguignon. The chocolate mousse is the secret weapon, a perfect 5.0 dessert that costs less than the crème brûlée.',
   Japanese:
@@ -146,7 +146,7 @@ function page(cuisine) {
   const cheapest = COURSES.map((c) => dishes.filter((d) => d.course === c).sort((a, b) => a.costCents - b.costCents)[0]);
   const cheapCost = cheapest.reduce((s, d) => s + d.costCents, 0);
   const others = catalog.cuisines.filter((c) => c !== cuisine);
-  const title = `${cuisine} Dinner Menu Game – Five Courses for $50 | 5-Star Chef Restaurant`;
+  const title = `${cuisine} Dinner Menu Game – Five Courses for $50 | Chef Mia`;
   // Bing wants 25-160 characters.
   const description = `Plan a five-course ${cuisine} dinner for $50. See all 15 ${cuisine} dishes with prices and star ratings, and the best ${cuisine} menu. Free browser game.`;
   const firstImg = best.picked[0].imageSrc ? `${SITE}/${best.picked[0].imageSrc}` : `${SITE}/og-image.jpg`;
@@ -196,20 +196,20 @@ function page(cuisine) {
         url,
         name: title,
         description,
-        isPartOf: { '@type': 'WebSite', name: '5-Star Chef Restaurant', url: `${SITE}/` },
-        about: { '@type': 'VideoGame', name: '5-Star Chef Restaurant', url: `${SITE}/` },
+        isPartOf: { '@type': 'WebSite', name: 'Chef Mia’s 5-Star Restaurant', url: `${SITE}/` },
+        about: { '@type': 'VideoGame', name: 'Chef Mia’s 5-Star Restaurant', url: `${SITE}/` },
         primaryImageOfPage: firstImg,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: '5-Star Chef Restaurant', item: `${SITE}/` },
+          { '@type': 'ListItem', position: 1, name: 'Chef Mia’s 5-Star Restaurant', item: `${SITE}/` },
           { '@type': 'ListItem', position: 2, name: `${cuisine} menu`, item: url },
         ],
       },
       {
         '@type': 'ItemList',
-        name: `${cuisine} dishes in 5-Star Chef Restaurant`,
+        name: `${cuisine} dishes in Chef Mia’s 5-Star Restaurant`,
         numberOfItems: dishes.length,
         itemListElement: dishes.map((d, i) => ({ '@type': 'ListItem', position: i + 1, name: d.name })),
       },
@@ -229,7 +229,7 @@ function page(cuisine) {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#5a2343" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="5-Star Chef Restaurant" />
+    <meta property="og:site_name" content="Chef Mia’s 5-Star Restaurant" />
     <meta property="og:title" content="${esc(`${cuisine} dinner for $50 – can you earn five stars?`)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${url}" />
@@ -272,10 +272,10 @@ function page(cuisine) {
   </head>
   <body>
     <main>
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">5-Star Chef Restaurant</a> › ${cuisine} menu</nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Chef Mia’s 5-Star Restaurant</a> › ${cuisine} menu</nav>
       <h1>${cuisine} dinner menu game: five courses for $50</h1>
       <p>${esc(INTRO[cuisine])}</p>
-      <p>In <a href="/">5-Star Chef Restaurant</a> you plan a five-course dinner (appetizer, soup, salad, main course and dessert) with $50 per guest. Each turn, Chef Mia reveals a cuisine and an ingredient, you pick a matching dish, and your menu's rating is the average of your five dishes.</p>
+      <p>In <a href="/">Chef Mia’s 5-Star Restaurant</a> you plan a five-course dinner (appetizer, soup, salad, main course and dessert) with $50 per guest. Each turn, Chef Mia reveals a cuisine and an ingredient, you pick a matching dish, and your menu's rating is the average of your five dishes.</p>
       <p><a class="cta" href="${play}">Play free – no download</a></p>
 
       <h2>The best ${cuisine} menu for $50</h2>
@@ -353,10 +353,10 @@ function page(cuisine) {
       <ul class="others">
         ${others.map((o) => `<li><a href="/cuisine/${slug(o)}/">${o} dinner menu for $50</a></li>`).join('\n        ')}
       </ul>
-      <p>New to the game? <a href="/free-cooking-game/">Questions about 5-Star Chef Restaurant, answered</a>.</p>
+      <p>New to the game? <a href="/free-cooking-game/">Questions about Chef Mia’s 5-Star Restaurant, answered</a>.</p>
       <p>Planning a real dinner? Read our guides to a <a href="/five-course-meal-menu/">five-course meal menu</a>, <a href="/french-meal-courses/">French meal courses</a>, <a href="/italian-meal-courses/">Italian meal courses</a>, <a href="/kaiseki-dinner/">kaiseki</a> and a <a href="/budget-dinner-party-menu/">dinner party on a budget</a>.</p>
 
-      <p class="fineprint">5-Star Chef Restaurant by 5 Star Studios. Dish prices and ratings are fictional game values. <a href="/privacy/">Privacy</a></p>
+      <p class="fineprint">Chef Mia’s 5-Star Restaurant by 5 Star Studios. Dish prices and ratings are fictional game values. <a href="/privacy/">Privacy</a></p>
     </main>
   </body>
 </html>
@@ -382,6 +382,8 @@ const urls = [
   }),
   // The hand-written FAQ page, public/free-cooking-game/index.html.
   `  <url>\n    <loc>${SITE}/free-cooking-game/</loc>\n    <lastmod>${today}</lastmod>\n  </url>`,
+  // Who Chef Mia is, public/chef-mia/index.html.
+  `  <url>\n    <loc>${SITE}/chef-mia/</loc>\n    <lastmod>${today}</lastmod>\n    <image:image><image:loc>${SITE}/chef-mia/chef-mia.jpg</image:loc></image:image>\n  </url>`,
 ];
 writeFileSync(
   'public/sitemap.xml',

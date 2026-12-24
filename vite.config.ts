@@ -37,6 +37,7 @@ function serviceWorker(): Plugin {
             (f) =>
               !f.startsWith('dishes/') &&
               !f.startsWith('cuisine/') &&
+              !f.startsWith('chef-mia/') &&
               // Article pages (public/<slug>/index.html, tools/gen_articles.mjs) and the FAQ page are for search.
               !(/^[a-z0-9-]+\/index\.html$/.test(f) && f !== 'privacy/index.html') &&
               !['llms.txt'].includes(f) &&
