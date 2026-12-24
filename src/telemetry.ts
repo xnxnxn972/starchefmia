@@ -112,11 +112,13 @@ function detectDevice(): { device: string; platform: string } {
   return { device, platform };
 }
 
+const TAG_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 's', 'src', 'ref'];
+
 /** Link tags survive being pasted into a chat, where document.referrer dies. */
 function landingTags(): Record<string, string> {
   const tags: Record<string, string> = {};
   const q = query();
-  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 's', 'src', 'ref']) {
+  for (const key of TAG_PARAMS) {
     const v = q.get(key);
     if (v) tags[key === 's' ? 'src' : key] = v.slice(0, 60);
   }
@@ -125,12 +127,41 @@ function landingTags(): Record<string, string> {
   return tags;
 }
 
+/**
+ * Once read, our tags leave the address bar. Otherwise a link copied to a friend, or the same
+ * tab reopened next week, would be credited to the ad that brought the first visit.
+ * Runs before Meta's script loads: that script sends an extra PageView when the address changes
+ * under it. Its own click id (fbclid) and everything else in the address stay as they are.
+ */
+function clearTagsFromAddress(): void {
+  try {
+    const url = new URL(location.href);
+    if (!TAG_PARAMS.some((k) => url.searchParams.has(k))) return;
+    for (const k of TAG_PARAMS) url.searchParams.delete(k);
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  } catch {
+    /* the tags stay visible; nothing else changes */
+  }
+}
+
+/** A reloaded or restored tab still reports the site that first opened it, however long ago. */
+function reopenedTab(): boolean {
+  try {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    return nav?.type === 'reload' || nav?.type === 'back_forward';
+  } catch {
+    return false;
+  }
+}
+
 interface Visit {
   id: string;
   ts: number;
   games: number;
   /** The tagged source this sitting arrived through (src / utm_source), if any. */
   src?: string;
+  /** All its link tags, so a reload keeps them once they have left the address bar. */
+  tags?: Record<string, string>;
 }
 
 interface Player {
@@ -151,6 +182,9 @@ let tags: Record<string, string> = {};
 function touchVisit(): void {
   if (Date.now() - visit.ts > VISIT_IDLE_MS) {
     visit = { id: newId(), ts: Date.now(), games: 0 };
+    // Back to a tab left open: a return, no longer the ad or link that first opened it.
+    tags = landingTags();
+    base.referrer = null;
     if (player) {
       player.visits += 1;
       store(PLAYER_KEY, player);
@@ -173,6 +207,8 @@ interface GameRow {
   spent_cents: number;
   shared: boolean;
   share_result: string | null;
+  /** Where the game's own visit came from; a later visit in the same tab must not change it. */
+  referrer: unknown;
   meta: Record<string, unknown>;
 }
 
@@ -230,6 +266,7 @@ export function initTelemetry(): void {
   suppressed = false;
 
   tags = landingTags();
+  clearTagsFromAddress();
   const arrivalSrc = tags.src || tags.utm_source || '';
   const saved = store<Visit>(VISIT_KEY);
   const live = saved && typeof saved.id === 'string' && Date.now() - saved.ts <= VISIT_IDLE_MS;
@@ -239,6 +276,11 @@ export function initTelemetry(): void {
   const newSource = !!arrivalSrc && (saved?.src ?? '') !== arrivalSrc;
   visit = live && !newSource ? saved! : { id: newId(), ts: Date.now(), games: 0, ...(arrivalSrc ? { src: arrivalSrc } : {}) };
   const isNewVisit = !saved || saved.id !== visit.id;
+  // A reload in the same sitting has no tags in its address any more: keep the visit's own.
+  if (!isNewVisit) tags = { ...(visit.src ? { src: visit.src } : {}), ...visit.tags, ...tags };
+  const { display: _display, ...linkTags } = tags;
+  visit.tags = linkTags;
+  store(VISIT_KEY, visit);
 
   const p = store<Player>(PLAYER_KEY);
   player =
@@ -249,7 +291,7 @@ export function initTelemetry(): void {
 
   base = {
     env: /^(localhost|127\.|\[?::1)/.test(location.hostname) ? 'dev' : 'prod',
-    referrer: document.referrer.slice(0, 300) || null,
+    referrer: isNewVisit && !arrivalSrc && reopenedTab() ? null : document.referrer.slice(0, 300) || null,
     screen: `${screen?.width ?? 0}x${screen?.height ?? 0}`,
     app_version: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : null,
     ...detectDevice(),
@@ -312,6 +354,7 @@ export function trackGameStart(seed: number, opts: { resumed?: boolean; picks?: 
     spent_cents: opts.spentCents ?? 0,
     shared: false,
     share_result: null,
+    referrer: base.referrer,
     meta: {
       ...tags,
       player_id: player.id,
