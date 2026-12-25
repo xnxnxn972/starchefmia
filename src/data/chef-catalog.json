@@ -2843,9 +2843,9 @@
       "costCents": 600,
       "ratingTenths": 44,
       "description": "Creamy avocado with tomato, onion and lime, served with crisp corn chips.",
-      "imageSrc": null,
+      "imageSrc": "dishes/mx-appetizer-04.webp",
       "imageAlt": "Guacamole with Tortilla Chips in white porcelain, with a transparent background",
-      "artStatus": "not-generated",
+      "artStatus": "ready",
       "unlockStars": 20,
       "imagePrompt": "Use case: product-mockup. Generate ONE individual production food asset for the mobile web game 5-Star Chef Restaurant. The attached board is a STYLE REFERENCE ONLY, not a target to reproduce or crop. Subject: Guacamole with Tortilla Chips. Chunky avocado guacamole with diced tomato, onion and cilantro, topped with a small lime wedge, in the center of the plate, with golden triangular corn tortilla chips arranged around it. Use the reference's appetizing semi-realistic editorial illustration style, consistent smooth white porcelain, natural food colors, soft daylight from upper left, subtle contact shadow. Three-quarter overhead view. One complete plate centered on a square 1024 x 1024 canvas, plate occupying about 78 percent of width with comfortable transparent margins on every side. The background must be truly transparent; the porcelain and food remain opaque. No text, letters, labels, branding, cutlery, hands, table, backdrop, border, reference-board layout or other dishes. Generate the actual named dish only. Full plate fully visible; no edge cropping. Warm refined game-ready illustration, not a camera photograph or flat clipart."
     },
