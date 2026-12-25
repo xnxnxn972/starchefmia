@@ -53,7 +53,7 @@ function usePictures(orders: BonusOrder[]): 'loading' | 'ready' | 'failed' {
   return state;
 }
 
-/** Quick Service: three orders on screen together, one tap each, ten seconds in all. */
+/** Quick Service: three dish names on screen together, each with three pictures to pick from; one tap each, ten seconds in all. */
 export function QuickService({ run, muted, onStart, onAnswer, onTick, onSkip }: Props) {
   const bonus = run.bonus!;
   const pictures = usePictures(bonus.orders);
@@ -131,7 +131,7 @@ export function QuickService({ run, muted, onStart, onAnswer, onTick, onSkip }: 
         ) : (
           <>
             <p>
-              Three orders, <strong>{BONUS.totalMs / 1000} seconds</strong>. Tap the dish that matches each order to earn up to{' '}
+              Three orders, <strong>{BONUS.totalMs / 1000} seconds</strong>. Read each dish’s name and tap its picture to earn up to{' '}
               {formatMoney(Math.max(...BONUS.rewardCents))} for your meal!
             </p>
             <ul className="qs-ladder" aria-label="Rewards">
@@ -198,36 +198,37 @@ export function QuickService({ run, muted, onStart, onAnswer, onTick, onSkip }: 
             <li key={o.target} className={`qs-order${settled ? (ok ? ' ok' : ' miss') : ''}`}>
               <p className="qs-name">
                 <span>{target.name}</span>
-                {settled && <span className="qs-verdict">{ok ? '✓ Served' : chosen === null ? '✕ Too late' : '✕ Wrong dish'}</span>}
+                {/* Only the mark while the clock runs: the words could wrap a long name and move the orders below. */}
+                {settled && (
+                  <span className="qs-verdict">
+                    {ok ? '✓' : '✕'}
+                    <span className={done ? undefined : 'sr-only'}>{ok ? ' Served' : chosen === null ? ' Too late' : ' Wrong dish'}</span>
+                  </span>
+                )}
               </p>
-              <div className="qs-row">
-                <div className="qs-ticket">
-                  <img src={smallArt(o.target)} alt={`Order ${row + 1}: ${target.name}`} width={256} height={256} draggable={false} />
-                </div>
-                <div className="qs-choices" role="group" aria-label={`Choices for order ${row + 1}, ${target.name}`}>
-                  {o.choices.map((id, i) => {
-                    const mark = !settled ? '' : id === o.target ? ' right' : id === chosen ? ' wrong' : ' faded';
-                    return (
-                      <button
-                        key={id}
-                        ref={row === 0 && i === 0 ? firstChoice : undefined}
-                        type="button"
-                        className={`qs-choice${mark}`}
-                        aria-label={getDish(id).name}
-                        aria-pressed={chosen === id}
-                        disabled={settled}
-                        onClick={() => answer(row, id)}
-                      >
-                        <img src={smallArt(id)} alt="" width={256} height={256} draggable={false} />
-                        {(mark === ' right' || mark === ' wrong') && (
-                          <span className="qs-mark" aria-hidden="true">
-                            {mark === ' right' ? '✓' : '✕'}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="qs-choices" role="group" aria-label={`Choices for order ${row + 1}, ${target.name}`}>
+                {o.choices.map((id, i) => {
+                  const mark = !settled ? '' : id === o.target ? ' right' : id === chosen ? ' wrong' : ' faded';
+                  return (
+                    <button
+                      key={id}
+                      ref={row === 0 && i === 0 ? firstChoice : undefined}
+                      type="button"
+                      className={`qs-choice${mark}`}
+                      aria-label={getDish(id).name}
+                      aria-pressed={chosen === id}
+                      disabled={settled}
+                      onClick={() => answer(row, id)}
+                    >
+                      <img src={smallArt(id)} alt="" width={256} height={256} draggable={false} />
+                      {(mark === ' right' || mark === ' wrong') && (
+                        <span className="qs-mark" aria-hidden="true">
+                          {mark === ' right' ? '✓' : '✕'}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </li>
           );

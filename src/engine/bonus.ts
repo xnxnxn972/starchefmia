@@ -48,7 +48,7 @@ export function dueBonus(): BonusState {
 
 /**
  * Three orders from three different courses, so no dish repeats. The wrong choices come from
- * the target's own course: similar plates, so the player has to look.
+ * the target's own course: similar plates, so the player has to know the dish from its name.
  * Uses its own random stream, so the main game's inspirations are the same with or without it.
  */
 export function makeOrders(seed: number, unlocked: string[]): BonusOrder[] {
