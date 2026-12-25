@@ -1604,3 +1604,311 @@ textarea {
   font-weight: 600;
   vertical-align: 0.1em;
 }
+
+/* ---------- Quick Service (src/components/QuickService.tsx) ---------- */
+.qs {
+  margin-top: 10px;
+}
+.qs h2 {
+  margin: 0;
+  font-family: var(--serif);
+  color: var(--aubergine);
+  outline: none;
+}
+.qs-invite {
+  padding: 20px 18px;
+  text-align: center;
+  background: var(--porcelain);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(80, 50, 30, 0.1);
+}
+.qs-invite h2 {
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+.qs-invite p {
+  margin: 8px auto 14px;
+  max-width: 380px;
+  text-wrap: balance;
+}
+.qs-ladder {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 380px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.qs-ladder li {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: #fdf5dc;
+  border: 1px solid #ead9a6;
+  font-size: 0.85rem;
+}
+.qs-ladder strong {
+  font-size: 1.25rem;
+  color: var(--aubergine);
+}
+.qs-invite .qs-rule {
+  margin: 12px auto 16px;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.qs-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 380px;
+  margin: 0 auto;
+}
+.qs-clock {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+.qs-clock h2 {
+  font-size: 1.15rem;
+}
+.qs-seconds {
+  font-weight: 800;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.qs-bar {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(90, 35, 67, 0.14);
+  overflow: hidden;
+}
+.qs-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e0b04a, #c9952b);
+  transform-origin: left;
+}
+.qs-bar.low span {
+  background: var(--tomato);
+}
+.qs-result {
+  text-align: center;
+}
+.qs-result h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.3rem;
+}
+.qs-result p {
+  margin: 2px 0 0;
+  text-wrap: balance;
+}
+.qs-paid {
+  padding: 1px 12px;
+  border-radius: 999px;
+  background: #2f7a43;
+  color: #fff;
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+.qs-paid.none {
+  background: rgba(90, 35, 67, 0.12);
+  color: var(--ink-2);
+}
+.qs-orders {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qs-order {
+  padding: 6px 8px 8px;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.qs-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 2px 4px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+.qs-verdict {
+  flex: none;
+  color: #a52a22;
+}
+.qs-order.ok .qs-verdict {
+  color: #2f7a43;
+}
+.qs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3.1fr);
+  gap: 10px;
+}
+/* the order: a paper ticket, not something to tap */
+.qs-ticket {
+  display: grid;
+  place-items: center;
+  background: #fdf5dc;
+  border-right: 2px dashed #d9bf78;
+  border-radius: 8px 0 0 8px;
+}
+.qs-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.qs img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 124px;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.qs-choice {
+  position: relative;
+  padding: 1px;
+  background: #fff;
+  border: 2px solid #cdb9a6;
+  border-radius: 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.qs-choice:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.qs-choice:disabled {
+  cursor: default;
+}
+.qs-choice.right {
+  border-color: #2f7a43;
+  background: #eef7ee;
+}
+.qs-choice.wrong {
+  border-color: var(--tomato);
+  background: #fdeeec;
+}
+.qs-choice.faded {
+  opacity: 0.4;
+}
+.qs-mark {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #2f7a43;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.qs-choice.wrong .qs-mark {
+  background: var(--tomato);
+}
+.qs-note {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+.bonus-line {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  color: #2f7a43;
+  font-weight: 600;
+}
+/* On phones the bonus takes the table's place, so all three orders fit without scrolling. */
+@media (max-width: 899px) {
+  .at-bonus .scene .table {
+    display: none;
+  }
+  .at-bonus .scene {
+    padding-bottom: 8px;
+  }
+  .at-bonus .scene::after {
+    height: 22px;
+  }
+}
+@media (max-width: 899px) and (max-height: 640px) {
+  .at-bonus.is-playing .scene {
+    display: none;
+  }
+}
+/* Phones held sideways: the three orders sit side by side, so none is below the fold. */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 600px) {
+  .at-bonus .layout {
+    display: block;
+  }
+  .at-bonus .scene {
+    display: none;
+  }
+  .qs-orders {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .qs-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .qs-ticket {
+    border-right: 0;
+    border-bottom: 2px dashed #d9bf78;
+    border-radius: 8px 8px 0 0;
+  }
+  .qs-ticket img {
+    max-width: 84px;
+  }
+  .qs-name {
+    font-size: 0.82rem;
+  }
+  .qs-name > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .qs-invite {
+    max-width: 520px;
+    margin: 6px auto 0;
+    padding: 12px 18px;
+  }
+  .qs-actions {
+    flex-direction: row;
+  }
+  .qs-actions .btn {
+    flex: 1;
+  }
+  .qs-invite h2 {
+    font-size: 1.3rem;
+  }
+  .qs-invite p,
+  .qs-invite .qs-rule {
+    margin: 4px auto 8px;
+  }
+}
+.board-note {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fdf5dc;
+  border: 1px solid #ead9a6;
+  font-size: 0.92rem;
+}

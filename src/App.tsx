@@ -1,6 +1,8 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { catalog, COURSE_SHORT, getDish } from './engine/catalog';
 import {
+  answerBonus,
+  continueAfterBonus,
   finishReveal,
   finishServing,
   formatMoney,
@@ -9,9 +11,13 @@ import {
   purchase,
   remainingCents,
   RunState,
+  skipBonus,
+  startBonus,
+  tickBonus,
   type Offer,
 } from './engine/engine';
-import { loadPrefs, loadRun, Prefs, saveRun, savePrefs, loadBest, type PersonalBest } from './engine/persist';
+import { bonusCents, BONUS, correctCount, isBonusGame } from './engine/bonus';
+import { loadPrefs, loadRun, mealsPlayed, Prefs, recordMeal, saveRun, savePrefs, loadBest, type PersonalBest } from './engine/persist';
 import { freshSeed } from './engine/rng';
 import { trackExtra, trackGameEnd, trackGameStart, trackPick } from './telemetry';
 import { metaGameStart } from './metaPixel';
@@ -19,6 +25,7 @@ import { playRevealSound, unlockAudio } from './sound';
 import { Table } from './components/Table';
 import { Inspiration } from './components/Inspiration';
 import { Offers } from './components/Offers';
+import { QuickService } from './components/QuickService';
 import { Results } from './components/Results';
 import { HelpDialog, SettingsDialog } from './components/Dialogs';
 import { LeaderboardScreen } from './components/LeaderboardScreen';
@@ -39,18 +46,40 @@ interface State {
 }
 
 type Action =
-  | { type: 'start'; seed: number; unlocked: string[] }
+  | { type: 'start'; seed: number; unlocked: string[]; bonus: boolean }
   | { type: 'select'; id: string | null }
   | { type: 'commit'; id: string }
   | { type: 'servingDone' }
+  | { type: 'bonusStart' }
+  | { type: 'bonusAnswer'; order: number; id: string; msLeft: number }
+  | { type: 'bonusTick'; msLeft: number }
+  | { type: 'bonusSkip'; outcome: 'skipped' | 'unavailable' }
+  | { type: 'bonusContinue' }
   | { type: 'revealDone'; turn: number }
   | { type: 'quit' };
+
+/** Puts a bonus step into the state, announcing the result when it was the last one. */
+function settled(state: State, run: RunState): State {
+  if (run === state.run) return state;
+  if (run.bonus?.status !== 'done') return { ...state, run };
+  const paid = bonusCents(run.bonus);
+  return { ...state, run, announce: `${correctCount(run.bonus)} of ${BONUS.orders} correct. ${formatMoney(paid)} added. ${formatMoney(remainingCents(run))} left.` };
+}
+
+/** Our own testing browsers (?dev=1) can add &bonus=1 to get Quick Service in every game. */
+function bonusForced(): boolean {
+  try {
+    return localStorage.getItem('sc.dev') === '1' && new URLSearchParams(location.search).get('bonus') === '1';
+  } catch {
+    return false;
+  }
+}
 
 function reducer(state: State, action: Action): State {
   const run = state.run;
   switch (action.type) {
     case 'start': {
-      const r = newRun(action.seed, action.unlocked);
+      const r = newRun(action.seed, action.unlocked, action.bonus);
       return { run: r, selected: null, lastServed: null, announce: '', prevOffer: null };
     }
     case 'select':
@@ -79,9 +108,21 @@ function reducer(state: State, action: Action): State {
         announce:
           next.phase === 'results'
             ? `Menu complete. ${formatStars(scoreHundredths(next.picks))} out of 5 stars.`
-            : state.announce,
+            : next.phase === 'bonus'
+              ? 'Quick Service! A chance to earn up to $5 for your meal.'
+              : state.announce,
       };
     }
+    case 'bonusStart':
+      return run ? { ...state, run: startBonus(run), announce: '' } : state;
+    case 'bonusAnswer':
+      return run ? settled(state, answerBonus(run, action.order, action.id, action.msLeft)) : state;
+    case 'bonusTick':
+      return run ? settled(state, tickBonus(run, action.msLeft)) : state;
+    case 'bonusSkip':
+      return run ? { ...state, run: skipBonus(run, action.outcome) } : state;
+    case 'bonusContinue':
+      return run ? { ...state, run: continueAfterBonus(run) } : state;
     case 'revealDone': {
       if (!run || run.phase !== 'revealing' || run.offer?.turn !== action.turn) return state;
       const next = finishReveal(run);
@@ -168,6 +209,30 @@ export function App() {
   useEffect(() => {
     if (run?.phase === 'results') trackGameEnd(scoreHundredths(run.picks), run.spentCents);
   }, [seed, run?.phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The bonus comes in the player's 2nd game and every 4th after it; games count from their third dish.
+  useEffect(() => {
+    if (run && pickCount >= BONUS.afterPick) recordMeal(run.seed);
+  }, [seed, pickCount]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bonus = run?.bonus;
+  const bonusStatus = bonus?.status;
+  useEffect(() => {
+    if (!bonus || bonus.status === 'due') return;
+    if (bonus.status === 'done') {
+      trackExtra('bonus', bonus.outcome);
+      if (bonus.outcome === 'played') {
+        trackExtra('bonus_correct', correctCount(bonus));
+        trackExtra('bonus_cents', bonusCents(bonus));
+        trackExtra('bonus_ms_left', Math.round(bonus.msLeft));
+      }
+    } else trackExtra('bonus', bonus.status);
+  }, [seed, bonusStatus]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The bonus screens start at the top of the page, and so does the meal after them.
+  const inBonus = run?.phase === 'bonus';
+  const wasInBonus = useRef(inBonus);
+  useEffect(() => {
+    if (inBonus || wasInBonus.current) window.scrollTo(0, 0);
+    wasInBonus.current = inBonus;
+  }, [inBonus, bonusStatus]);
   const named = prefs.restaurantName.trim().length > 0;
   useEffect(() => {
     if (run?.phase === 'results') trackExtra('named', named);
@@ -221,7 +286,14 @@ export function App() {
     const s = freshSeed();
     trackGameStart(s);
     metaGameStart();
-    dispatch({ type: 'start', seed: s, unlocked: unlockedIds(loadStars().totalHundredths) });
+    const mealNumber = mealsPlayed() + 1;
+    trackExtra('meal_no', mealNumber);
+    dispatch({
+      type: 'start',
+      seed: s,
+      unlocked: unlockedIds(loadStars().totalHundredths),
+      bonus: isBonusGame(mealNumber) || bonusForced(),
+    });
     window.scrollTo(0, 0);
   }
 
@@ -233,7 +305,7 @@ export function App() {
         onBack={closeBoard}
         refreshKey={run ? `${run.seed}-${run.phase}` : 'none'}
         entry={
-          run?.phase === 'results'
+          run?.phase === 'results' && run.spentCents <= catalog.config.budgetCents
             ? {
                 score: scoreHundredths(run.picks),
                 dishIds: run.picks,
@@ -242,6 +314,7 @@ export function App() {
               }
             : undefined
         }
+        overBudget={run?.phase === 'results' && run.spentCents > catalog.config.budgetCents}
       />
     );
   }
@@ -269,7 +342,7 @@ export function App() {
   const shownOffer = run.phase === 'serving' ? state.prevOffer : run.offer;
 
   return (
-    <div className={`app${reduceMotion ? ' reduce-motion' : ''}${run.phase === 'results' ? ' at-results' : ''}`}>
+    <div className={`app${reduceMotion ? ' reduce-motion' : ''}${run.phase === 'results' ? ' at-results' : ''}${inBonus ? ' at-bonus' : ''}${bonusStatus === 'playing' ? ' is-playing' : ''}`}>
       <header className="topbar">
         <div className="pill budget" aria-label={`${formatMoney(remaining)} left`}>
           <WalletIcon /> <strong>{formatMoney(remaining)}</strong>
@@ -291,7 +364,8 @@ export function App() {
             </span>
           )}
         </div>
-        <div className="topbar-actions">
+        {/* No side doors while the clock may be running. */}
+        {!inBonus && <div className="topbar-actions">
           <button type="button" className="icon-btn" onClick={openBoard} aria-label="Leaderboards" title="Leaderboards">
             <TrophyIcon />
           </button>
@@ -311,7 +385,7 @@ export function App() {
           <button type="button" className="icon-btn" onClick={() => setSettingsOpen(true)} aria-label="Settings">
             <GearIcon />
           </button>
-        </div>
+        </div>}
       </header>
 
       <main className="layout">
@@ -328,6 +402,21 @@ export function App() {
               onRestaurantName={(s) => setPrefs((p) => ({ ...p, restaurantName: s }))}
               onCookAgain={start}
               onOpenBoard={openBoard}
+            />
+          ) : run.phase === 'bonus' ? (
+            <QuickService
+              run={run}
+              muted={prefs.muted}
+              onStart={() => {
+                unlockAudio();
+                dispatch({ type: 'bonusStart' });
+              }}
+              onAnswer={(order, id, msLeft) => dispatch({ type: 'bonusAnswer', order, id, msLeft })}
+              onTick={(msLeft) => dispatch({ type: 'bonusTick', msLeft })}
+              onSkip={(outcome) => {
+                userActed.current = true;
+                dispatch({ type: 'bonusSkip', outcome });
+              }}
             />
           ) : shownOffer ? (
             <>
@@ -349,7 +438,23 @@ export function App() {
         </div>
       </main>
 
-      {run.phase !== 'results' && (
+      {inBonus && bonusStatus === 'done' && (
+        <footer className="actionbar">
+          <button
+            type="button"
+            className="btn primary serve"
+            onClick={() => {
+              unlockAudio();
+              userActed.current = true;
+              dispatch({ type: 'bonusContinue' });
+            }}
+          >
+            Continue your meal
+          </button>
+        </footer>
+      )}
+
+      {run.phase !== 'results' && !inBonus && (
         <footer className="actionbar">
           <p className="after-note">
             {selDish && selLegal ? `${formatMoney(remaining - selDish.costCents)} left after serving` : `${formatMoney(remaining)} to spend`}
@@ -535,8 +640,8 @@ function AboutGame() {
           course for later.
         </li>
         <li>
-          The only perfect 5.00 menu costs exactly $50: mushroom arancini, tomato shorba, spinach sesame salad, butter
-          chicken and chocolate mousse. Getting it takes the right inspirations and a little luck.
+          With $50 and the regular dishes, there is only one perfect 5.00 menu, and it costs exactly $50: mushroom
+          arancini, tomato shorba, spinach sesame salad, butter chicken and chocolate mousse. Getting it takes the right inspirations and a little luck.
         </li>
       </ul>
       <h3>Collect stars, unlock reward dishes</h3>

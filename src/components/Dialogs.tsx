@@ -48,6 +48,10 @@ export function HelpDialog({ open, onClose }: { open: boolean; onClose: () => vo
           change the stars.
         </li>
         <li>
+          In your second game, and every fourth game after that, a round of <strong>Quick Service</strong> can earn you up to $5
+          extra for that meal.
+        </li>
+        <li>
           Every finished game adds its rating to your <strong>total stars</strong>. Reach 20, 50, 100, 200, 500
           and 1,000 stars to unlock six reward dishes that can then appear in your games.
         </li>

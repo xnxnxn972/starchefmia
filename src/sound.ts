@@ -77,6 +77,26 @@ function tick(c: AudioContext, out: AudioNode, t: number, freq: number, gain: nu
   s.stop(t + len + 0.02);
 }
 
+/** Quick Service feedback: two rising tinks for the right dish, one low tap for a miss. */
+export function playServeSound(correct: boolean): void {
+  const c = context();
+  if (!c || c.state !== 'running') return;
+  try {
+    const out = c.createGain();
+    out.gain.value = LEVEL;
+    out.connect(c.destination);
+    const t = c.currentTime + 0.01;
+    if (correct) {
+      click(c, out, t, 1760, 0.14, 0.12);
+      click(c, out, t + 0.07, 2640, 0.14, 0.25);
+    } else {
+      click(c, out, t, 220, 0.2, 0.16);
+    }
+  } catch {
+    /* sound is decoration */
+  }
+}
+
 /** Six dial clicks that slow down like the rolling labels (ease-out), then the tink. */
 export function playRevealSound(): void {
   const c = context();

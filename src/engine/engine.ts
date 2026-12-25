@@ -3,10 +3,12 @@
  * Every function returns a new state; callers persist whatever comes back.
  */
 import { catalog, COURSES, Course, Dish, getDish, minCostByCourse, SupportedPair, UNLOCKABLES, unlockableIds } from './catalog';
+import { BONUS, bonusCents, BonusState, dueBonus, makeOrders, validBonus } from './bonus';
 import { nextFloat } from './rng';
 
 export type RunPhase =
   | 'serving' // purchase committed, food being placed; next offer already drawn and saved
+  | 'bonus' // Quick Service, between the third pick and the fourth reveal
   | 'revealing' // inspiration labels animating toward the saved offer
   | 'choosing' // waiting for the player (preview is UI-only state on top of this)
   | 'results';
@@ -32,6 +34,8 @@ export interface RunState {
   phase: RunPhase;
   /** Reward dishes this player had unlocked when the run started (fixed for the whole run). */
   unlocked?: string[];
+  /** Quick Service, in the games that get it. */
+  bonus?: BonusState;
 }
 
 export const PICKS = catalog.config.picks;
@@ -160,7 +164,7 @@ export function drawOffer(run: RunState): { offer: Offer; rng: number } | null {
   };
 }
 
-export function newRun(seed: number, unlocked: string[] = []): RunState {
+export function newRun(seed: number, unlocked: string[] = [], withBonus = false): RunState {
   const base: RunState = {
     stateVersion: 1,
     catalogVersion: catalog.catalogVersion,
@@ -172,6 +176,7 @@ export function newRun(seed: number, unlocked: string[] = []): RunState {
     offer: null,
     phase: 'revealing',
     unlocked: unlocked.filter((id) => unlockableIds.has(id)),
+    ...(withBonus ? { bonus: dueBonus() } : {}),
   };
   const drawn = drawOffer(base);
   if (!drawn) throw new Error('Catalog produced no opening offer');
@@ -209,10 +214,60 @@ export function purchase(run: RunState, dishId: string): PurchaseResult {
   return { ok: true, run: { ...after, offer: drawn.offer, rng: drawn.rng } };
 }
 
-/** serving → revealing (or results after the fifth pick). Idempotent for other phases. */
+/** serving → revealing (or the bonus after the third pick, or results after the fifth). Idempotent for other phases. */
 export function finishServing(run: RunState): RunState {
   if (run.phase !== 'serving') return run;
+  if (run.bonus?.status === 'due' && run.picks.length === BONUS.afterPick) {
+    const orders = makeOrders(run.seed, run.unlocked ?? []);
+    return { ...run, phase: 'bonus', bonus: { status: 'offered', orders, answers: orders.map(() => null), msLeft: BONUS.totalMs } };
+  }
   return { ...run, phase: run.picks.length >= PICKS ? 'results' : 'revealing' };
+}
+
+/** Ends the bonus and pays it: the budget is set from the answers, never added to. */
+function settleBonus(run: RunState, bonus: BonusState): RunState {
+  const done: BonusState = { ...bonus, status: 'done', outcome: 'played' };
+  return { ...run, bonus: done, budgetCents: catalog.config.budgetCents + bonusCents(done) };
+}
+
+/** "Serve now". */
+export function startBonus(run: RunState): RunState {
+  if (run.phase !== 'bonus' || run.bonus?.status !== 'offered') return run;
+  return { ...run, bonus: { ...run.bonus, status: 'playing' } };
+}
+
+/** One tap per order; the first one counts. The last answer ends the bonus. */
+export function answerBonus(run: RunState, order: number, dishId: string, msLeft: number): RunState {
+  const b = run.bonus;
+  if (run.phase !== 'bonus' || b?.status !== 'playing') return run;
+  if (b.answers[order] !== null || !b.orders[order]?.choices.includes(dishId)) return run;
+  const next: BonusState = {
+    ...b,
+    answers: b.answers.map((a, i) => (i === order ? dishId : a)),
+    msLeft: Math.max(0, Math.min(b.msLeft, msLeft)),
+  };
+  return next.answers.every((a) => a !== null) ? settleBonus(run, next) : { ...run, bonus: next };
+}
+
+/** Saves the time left (it only goes down). At zero, orders still open count as missed. */
+export function tickBonus(run: RunState, msLeft: number): RunState {
+  const b = run.bonus;
+  if (run.phase !== 'bonus' || b?.status !== 'playing' || !(msLeft < b.msLeft)) return run;
+  const next = { ...b, msLeft: Math.max(0, msLeft) };
+  return next.msLeft === 0 ? settleBonus(run, next) : { ...run, bonus: next };
+}
+
+/** Skipped, or the pictures couldn't load: no money, straight on to the fourth reveal. */
+export function skipBonus(run: RunState, outcome: 'skipped' | 'unavailable'): RunState {
+  const b = run.bonus;
+  if (run.phase !== 'bonus' || !b || b.status === 'done') return run;
+  return { ...run, phase: 'revealing', bonus: { ...b, status: 'done', outcome } };
+}
+
+/** "Continue your meal": bonus result → fourth reveal. */
+export function continueAfterBonus(run: RunState): RunState {
+  if (run.phase !== 'bonus' || run.bonus?.status !== 'done') return run;
+  return { ...run, phase: 'revealing' };
 }
 
 /** revealing → choosing. Idempotent for other phases. */
@@ -248,13 +303,15 @@ export function sanitizeRestored(value: unknown): RunState | null {
   const r = value as RunState;
   if (r.stateVersion !== 1 || r.catalogVersion !== catalog.catalogVersion) return null;
   if (!Array.isArray(r.picks) || r.picks.length > PICKS) return null;
-  if (!['serving', 'revealing', 'choosing', 'results'].includes(r.phase)) return null;
+  if (!['serving', 'bonus', 'revealing', 'choosing', 'results'].includes(r.phase)) return null;
   const unlocked = r.unlocked ?? [];
   if (!Array.isArray(unlocked) || unlocked.some((id) => !unlockableIds.has(id))) return null;
   // A reward dish can only be on the table or on offer if it was unlocked for this run.
   const allowed = (id: string) => !unlockableIds.has(id) || unlocked.includes(id);
   if (!r.picks.every(allowed) || (r.offer && !r.offer.dishIds.every(allowed))) return null;
   try {
+    if (r.phase === 'bonus' && !r.bonus) return null;
+    if (r.bonus && !validBonus(r.bonus, r.picks.length, r.phase === 'bonus', (id) => allowed(id) && !!getDish(id))) return null;
     const courses = new Set<Course>();
     let spent = 0;
     for (const id of r.picks) {
@@ -263,7 +320,7 @@ export function sanitizeRestored(value: unknown): RunState | null {
       courses.add(d.course);
       spent += d.costCents;
     }
-    if (spent !== r.spentCents || r.budgetCents !== catalog.config.budgetCents || spent > r.budgetCents) return null;
+    if (spent !== r.spentCents || r.budgetCents !== catalog.config.budgetCents + bonusCents(r.bonus) || spent > r.budgetCents) return null;
     if (r.picks.length < PICKS) {
       if (r.phase === 'results') return null;
       if (!r.offer || r.offer.turn !== r.picks.length + 1) return null;

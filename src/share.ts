@@ -33,7 +33,7 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 }
 
 /** Draws a share card from the actual menu and score. */
-export async function shareImage(picks: string[], restaurantName: string): Promise<Blob | null> {
+export async function shareImage(picks: string[], restaurantName: string, budgetCents = catalog.config.budgetCents): Promise<Blob | null> {
   const W = 1080;
   const H = 1350;
   const canvas = document.createElement('canvas');
@@ -77,7 +77,7 @@ export async function shareImage(picks: string[], restaurantName: string): Promi
   const spent = picks.reduce((s, id) => s + getDish(id).costCents, 0);
   ctx.font = `500 34px ${sans}`;
   ctx.fillText(
-    `Spent ${formatMoney(spent)} of ${formatMoney(catalog.config.budgetCents)} · ${formatMoney(catalog.config.budgetCents - spent)} saved`,
+    `Spent ${formatMoney(spent)} of ${formatMoney(budgetCents)} · ${formatMoney(budgetCents - spent)} saved`,
     W / 2,
     420,
   );

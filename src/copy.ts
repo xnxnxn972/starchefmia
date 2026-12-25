@@ -1,4 +1,5 @@
 import { COURSE_LABEL, COURSE_SHORT, Course, COURSES, getDish, ingredientLabel, minCostByCourse } from './engine/catalog';
+import { correctCount } from './engine/bonus';
 import { checkPurchase, formatMoney, openCourses, remainingCents, RunState } from './engine/engine';
 export type MiaMood = 'welcome' | 'curious' | 'thoughtful' | 'serving' | 'celebrate';
 
@@ -78,6 +79,13 @@ export interface MiaState {
   line: string;
 }
 
+const BONUS_LINES = [
+  'No worries. Let’s finish your meal!',
+  'One happy customer! +$1 for your table.',
+  'Nice service! +$2 for your table.',
+  'Perfect service! +$5 for your table!',
+];
+
 /** Brief, state-derived comments. They never hint at hidden scoring or judge the player. */
 export function miaFor(run: RunState | null, selected: string | null, lastServed: string | null): MiaState {
   if (!run) return { mood: 'welcome', line: "Let's build your opening-night menu." };
@@ -87,6 +95,11 @@ export function miaFor(run: RunState | null, selected: string | null, lastServed
     case 'serving': {
       const d = lastServed ? getDish(lastServed) : null;
       return { mood: 'serving', line: d ? `${COURSE_LABEL[d.course]}, ready.` : 'Serving…' };
+    }
+    case 'bonus': {
+      if (run.bonus?.status !== 'done') return { mood: 'curious', line: run.bonus?.status === 'playing' ? 'Match every dish!' : 'Can you help me serve?' };
+      const n = correctCount(run.bonus);
+      return { mood: n ? 'celebrate' : 'welcome', line: BONUS_LINES[n] };
     }
     case 'results':
       return { mood: 'celebrate', line: 'Your opening-night menu is complete.' };

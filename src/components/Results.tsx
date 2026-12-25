@@ -6,6 +6,7 @@ import { Table } from './Table';
 import { StarIcon } from '../art/icons';
 import { copyText, downloadBlob, nativeShare, shareImage, shareText } from '../share';
 import { trackExtra, trackShare } from '../telemetry';
+import { bonusCents } from '../engine/bonus';
 import { creditGame, unlockedIds, wholeStars } from '../engine/progress';
 import { StarProgress, UnlockBanner } from './Progress';
 import { metaTrack } from '../metaPixel';
@@ -39,6 +40,8 @@ function StarRow({ hundredths }: { hundredths: number }) {
 export function Results({ run, restaurantName, onRestaurantName, onCookAgain, onOpenBoard }: Props) {
   const hundredths = scoreHundredths(run.picks);
   const saved = remainingCents(run);
+  const bonus = bonusCents(run.bonus);
+  const overBudget = run.spentCents > catalog.config.budgetCents;
   const dishes = COURSES.map((c) => run.picks.map(getDish).find((d) => d.course === c)!);
 
   // Read the previous best once, before this run is recorded.
@@ -73,7 +76,7 @@ export function Results({ run, restaurantName, onRestaurantName, onCookAgain, on
     setBusy(true);
     setShareStatus('');
     const text = shareText(run.picks, restaurantName);
-    const image = await shareImage(run.picks, restaurantName);
+    const image = await shareImage(run.picks, restaurantName, run.budgetCents);
     const outcome = await nativeShare(text, image);
     setBusy(false);
     trackShare(outcome);
@@ -94,7 +97,7 @@ export function Results({ run, restaurantName, onRestaurantName, onCookAgain, on
   }
 
   async function onDownload() {
-    const image = await shareImage(run.picks, restaurantName);
+    const image = await shareImage(run.picks, restaurantName, run.budgetCents);
     if (image) {
       downloadBlob(image, 'my-opening-night-menu.png');
       trackShare('downloaded');
@@ -117,8 +120,9 @@ export function Results({ run, restaurantName, onRestaurantName, onCookAgain, on
         </p>
         <StarRow hundredths={hundredths} />
         <p className="score-sub">
-          Spent {formatMoney(catalog.config.budgetCents - saved)} · {formatMoney(saved)} saved
+          Spent {formatMoney(run.spentCents)} · {formatMoney(saved)} saved
         </p>
+        {bonus > 0 && <p className="bonus-line">Includes {formatMoney(bonus)} from Quick Service</p>}
         <p className="best-line">
           {isBest ? (
             <strong>Personal best!</strong>
@@ -151,7 +155,7 @@ export function Results({ run, restaurantName, onRestaurantName, onCookAgain, on
           {busy ? 'Preparing…' : 'Share menu'}
         </button>
         <button type="button" className="btn secondary" onClick={onOpenBoard}>
-          Post to leaderboard
+          {overBudget ? 'See leaderboard' : 'Post to leaderboard'}
         </button>
       </div>
 
@@ -198,7 +202,7 @@ export function Results({ run, restaurantName, onRestaurantName, onCookAgain, on
           <tr>
             <th scope="row">Total</th>
             <td>Average of five courses</td>
-            <td className="num">{formatMoney(catalog.config.budgetCents - saved)}</td>
+            <td className="num">{formatMoney(run.spentCents)}</td>
             <td className="num">{formatStars(hundredths)}</td>
           </tr>
         </tfoot>

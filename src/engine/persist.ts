@@ -1,8 +1,10 @@
 import { RunState, sanitizeRestored } from './engine';
+import { loadStars } from './progress';
 
 const RUN_KEY = 'fsc.run.v1';
 const BEST_KEY = 'fsc.best.v1';
 const PREFS_KEY = 'fsc.prefs.v1';
+const MEALS_KEY = 'fsc.meals.v1';
 
 export interface PersonalBest {
   hundredths: number;
@@ -76,4 +78,32 @@ export function loadPrefs(): Prefs {
 
 export function savePrefs(p: Prefs) {
   write(PREFS_KEY, p);
+}
+
+interface Meals {
+  count: number;
+  lastSeed: number | null;
+}
+
+function loadMeals(): Meals {
+  const m = read(MEALS_KEY) as Meals | null;
+  if (m && Number.isFinite(m.count) && m.count >= 0) return m;
+  // Players from before this counter: start from the games their star total has counted.
+  return { count: loadStars().games, lastSeed: null };
+}
+
+/** How many games this player has got as far as the bonus point in. */
+export function mealsPlayed(): number {
+  return loadMeals().count;
+}
+
+/**
+ * Counts a game once, when its third dish is served. Not at the start, so restarting early
+ * doesn't use up a bonus game; not at the end, so quitting after the bonus can't repeat it.
+ */
+export function recordMeal(seed: number) {
+  const m = loadMeals();
+  if (m.lastSeed === seed) return;
+  const alreadyCounted = m.lastSeed === null && loadStars().counted.includes(seed);
+  write(MEALS_KEY, { count: m.count + (alreadyCounted ? 0 : 1), lastSeed: seed });
 }
