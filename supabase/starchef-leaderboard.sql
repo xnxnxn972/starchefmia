@@ -21,7 +21,7 @@
 --
 --  Needs public.cp_admin (the Chasing P1 admin token) for the admin reader.
 --  Run the whole file in the Supabase SQL editor. Safe to run more than once
---  (re-run it if dish ratings ever change).
+--  (re-run it if dishes are added or their prices or ratings change).
 -- ============================================================================
 
 -- ---- the catalog, for server-side scoring ---------------------------------
@@ -123,7 +123,13 @@ insert into public.sc_dishes (id, course, cost_cents, rating_tenths) values
   ('us-main-03', 'main', 2700, 50),
   ('us-dessert-01', 'dessert', 500, 40),
   ('us-dessert-02', 'dessert', 900, 46),
-  ('us-dessert-03', 'dessert', 1300, 50)
+  ('us-dessert-03', 'dessert', 1300, 50),
+  ('mx-appetizer-04', 'appetizer', 600, 44),
+  ('fr-dessert-04', 'dessert', 700, 46),
+  ('us-salad-04', 'salad', 700, 48),
+  ('jp-appetizer-04', 'appetizer', 700, 49),
+  ('it-soup-04', 'soup', 700, 50),
+  ('in-main-04', 'main', 800, 50)
 on conflict (id) do update set
   course = excluded.course, cost_cents = excluded.cost_cents, rating_tenths = excluded.rating_tenths;
 
@@ -395,6 +401,6 @@ grant execute on function public.sc_board_admin(text, int) to anon, authenticate
 --    delete from public.sc_board_players where env = 'prod' and player_id = '...';
 -- ----------------------------------------------------------------------------
 
-select (select count(*) from public.sc_dishes) as dishes_loaded,   -- expect 90
+select (select count(*) from public.sc_dishes) as dishes_loaded,   -- expect 96
        public.sc_board_since('week') as this_week_started,
        public.sc_board_name_blocked('The Linen Table') as should_be_false;

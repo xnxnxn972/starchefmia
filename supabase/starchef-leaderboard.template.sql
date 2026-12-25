@@ -21,7 +21,7 @@
 --
 --  Needs public.cp_admin (the Chasing P1 admin token) for the admin reader.
 --  Run the whole file in the Supabase SQL editor. Safe to run more than once
---  (re-run it if dish ratings ever change).
+--  (re-run it if dishes are added or their prices or ratings change).
 -- ============================================================================
 
 -- ---- the catalog, for server-side scoring ---------------------------------
@@ -306,6 +306,6 @@ grant execute on function public.sc_board_admin(text, int) to anon, authenticate
 --    delete from public.sc_board_players where env = 'prod' and player_id = '...';
 -- ----------------------------------------------------------------------------
 
-select (select count(*) from public.sc_dishes) as dishes_loaded,   -- expect 90
+select (select count(*) from public.sc_dishes) as dishes_loaded,   -- expect 96
        public.sc_board_since('week') as this_week_started,
        public.sc_board_name_blocked('The Linen Table') as should_be_false;
