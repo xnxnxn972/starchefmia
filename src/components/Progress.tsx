@@ -1,16 +1,13 @@
 import { DishArt } from '../art/FoodArt';
 import { StarIcon } from '../art/icons';
-import { Dish, UNLOCKABLES } from '../engine/catalog';
+import { Dish } from '../engine/catalog';
 import { formatMoney, formatRating } from '../engine/engine';
-import { nextUnlock, wholeStars } from '../engine/progress';
+import { goalProgress, nextUnlock, wholeStars } from '../engine/progress';
 
 /** "Total stars 137 · 63 more to unlock Salmon Sushi Rolls", with a bar toward that milestone. */
 export function StarProgress({ totalHundredths, gained }: { totalHundredths: number; gained?: number }) {
   const total = wholeStars(totalHundredths);
   const next = nextUnlock(totalHundredths);
-  const prevMilestone = next ? [...UNLOCKABLES].reverse().find((d) => d.unlockStars! <= total)?.unlockStars ?? 0 : 0;
-  const span = next ? next.dish.unlockStars! - prevMilestone : 1;
-  const fill = next ? Math.min(1, Math.max(0, (totalHundredths / 100 - prevMilestone) / span)) : 1;
   return (
     <div className="star-progress">
       <p className="star-total">
@@ -18,7 +15,7 @@ export function StarProgress({ totalHundredths, gained }: { totalHundredths: num
         {gained ? <span className="star-gained"> (+{(gained / 100).toFixed(2)})</span> : null}
       </p>
       <div className="star-bar" aria-hidden="true">
-        <span style={{ width: `${fill * 100}%` }} />
+        <span style={{ width: `${goalProgress(totalHundredths) * 100}%` }} />
       </div>
       <p className="star-next">
         {next

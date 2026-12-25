@@ -72,6 +72,12 @@ export function nextUnlock(totalHundredths: number): { dish: Dish; starsLeft: nu
   return dish ? { dish, starsLeft: dish.unlockStars! - wholeStars(totalHundredths) } : null;
 }
 
+/** How full the bar is, 0 to 1: the total as a share of the next goal, so 20 stars toward a dish at 50 is 0.4. */
+export function goalProgress(totalHundredths: number): number {
+  const next = nextUnlock(totalHundredths);
+  return next ? totalHundredths / (next.dish.unlockStars! * 100) : 1;
+}
+
 export interface GameCredit {
   before: number;
   after: number;

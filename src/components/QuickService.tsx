@@ -53,7 +53,7 @@ function usePictures(orders: BonusOrder[]): 'loading' | 'ready' | 'failed' {
   return state;
 }
 
-/** Quick Service: three orders on screen together, one tap each, seven seconds in all. */
+/** Quick Service: three orders on screen together, one tap each, ten seconds in all. */
 export function QuickService({ run, muted, onStart, onAnswer, onTick, onSkip }: Props) {
   const bonus = run.bonus!;
   const pictures = usePictures(bonus.orders);

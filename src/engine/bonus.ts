@@ -1,5 +1,5 @@
 /**
- * Quick Service: a 7-second matching game that can add up to $5 to the current meal.
+ * Quick Service: a 10-second matching game that can add up to $5 to the current meal.
  * Pure rules only (no DOM, no timers). The run stores everything, so a refresh resumes the
  * same orders with the same answers and time left, and can't pay twice.
  */
@@ -16,7 +16,7 @@ export const BONUS = {
   orders: 3,
   choices: 3,
   /** For all the orders together. */
-  totalMs: 7000,
+  totalMs: 10000,
   /** Total payout by number of correct orders. */
   rewardCents: [0, 100, 200, 500],
 };

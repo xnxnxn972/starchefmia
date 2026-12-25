@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalog, getDish, minCostByCourse, UNLOCKABLES, validateCatalog } from './catalog';
 import { candidatePairs, finishReveal, isLegal, newRun, purchase, RunState, sanitizeRestored } from './engine';
-import { creditGame, loadStars, nextUnlock, unlockedIds } from './progress';
+import { creditGame, goalProgress, loadStars, nextUnlock, unlockedIds } from './progress';
 
 const ALL = UNLOCKABLES.map((d) => d.id);
 
@@ -90,6 +90,14 @@ describe('star bank', () => {
     creditGame(1005, 460);
     expect(loadStars().totalHundredths).toBe(total);
     expect(loadStars().games).toBe(11);
+  });
+
+  it('fills the bar with the total as a share of the next goal', () => {
+    expect(goalProgress(0)).toBe(0);
+    expect(goalProgress(1000)).toBe(0.5); // 10 of 20
+    expect(goalProgress(2000)).toBe(0.4); // the 20-star dish is unlocked: 20 of 50
+    expect(goalProgress(5000)).toBe(0.5); // 50 of 100
+    expect(goalProgress(100000)).toBe(1); // everything unlocked
   });
 
   const names = (seed: number) => creditGame(seed, 450).newlyUnlocked.map((d) => d.id);
