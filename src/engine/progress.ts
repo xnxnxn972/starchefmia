@@ -17,6 +17,16 @@ export interface StarBank {
   totalHundredths: number;
   games: number;
   counted: number[];
+  /** Reward dishes the player has been told about. Missing in banks saved before 25 Dec 2026. */
+  announced?: string[];
+}
+
+/** Rewards added after launch, below milestones some players had already passed. */
+const ADDED_LATER = new Set(['mx-appetizer-04']);
+
+/** What an older bank had already announced: everything it reached, except dishes added since. */
+function alreadyAnnounced(bank: StarBank): string[] {
+  return bank.announced ?? unlockedIds(bank.totalHundredths).filter((id) => !ADDED_LATER.has(id));
 }
 
 function empty(): StarBank {
@@ -27,7 +37,7 @@ export function loadStars(): StarBank {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (raw && Number.isFinite(raw.totalHundredths) && raw.totalHundredths >= 0 && Array.isArray(raw.counted)) {
-      return { totalHundredths: Math.floor(raw.totalHundredths), games: Number(raw.games) || 0, counted: raw.counted.slice(-MAX_REMEMBERED) };
+      return { totalHundredths: Math.floor(raw.totalHundredths), games: Number(raw.games) || 0, counted: raw.counted.slice(-MAX_REMEMBERED), ...(Array.isArray(raw.announced) ? { announced: raw.announced } : {}) };
     }
   } catch {
     /* no storage or bad data: start from zero */
@@ -65,7 +75,10 @@ export function nextUnlock(totalHundredths: number): { dish: Dish; starsLeft: nu
 export interface GameCredit {
   before: number;
   after: number;
-  /** Reward dishes this game unlocked (usually none, at most a few). */
+  /**
+   * Reward dishes to announce after this game (usually none): the ones it unlocked, plus any
+   * added to the game since, at a milestone the player had already passed.
+   */
   newlyUnlocked: Dish[];
   /** False when this game had already been counted (refresh on the results screen). */
   counted: boolean;
@@ -90,7 +103,12 @@ function creditOnce(seed: number, hundredths: number): GameCredit {
     return { before, after: before, newlyUnlocked: [], counted: false };
   }
   const after = before + Math.max(0, Math.round(hundredths));
-  save({ totalHundredths: after, games: bank.games + 1, counted: [...bank.counted, seed].slice(-MAX_REMEMBERED) });
-  const had = new Set(unlockedIds(before));
+  const had = new Set(alreadyAnnounced(bank));
+  save({
+    totalHundredths: after,
+    games: bank.games + 1,
+    counted: [...bank.counted, seed].slice(-MAX_REMEMBERED),
+    announced: unlockedIds(after),
+  });
   return { before, after, newlyUnlocked: unlockedDishes(after).filter((d) => !had.has(d.id)), counted: true };
 }

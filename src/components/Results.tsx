@@ -128,7 +128,7 @@ export function Results({ run, restaurantName, onRestaurantName, onCookAgain, on
         </p>
       </div>
 
-      <UnlockBanner dishes={credit.newlyUnlocked} />
+      <UnlockBanner dishes={credit.newlyUnlocked} before={credit.before} />
       <StarProgress totalHundredths={credit.after} gained={credit.counted ? credit.after - credit.before : undefined} />
 
       {/* Actions right under the score, so Cook again is above the fold; menu details follow. */}

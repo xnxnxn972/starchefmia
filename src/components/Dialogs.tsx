@@ -48,8 +48,8 @@ export function HelpDialog({ open, onClose }: { open: boolean; onClose: () => vo
           change the stars.
         </li>
         <li>
-          Every finished game adds its rating to your <strong>total stars</strong>. Reach 50, 100, 200, 500 and 1,000
-          stars to unlock five reward dishes that can then appear in your games.
+          Every finished game adds its rating to your <strong>total stars</strong>. Reach 20, 50, 100, 200, 500
+          and 1,000 stars to unlock six reward dishes that can then appear in your games.
         </li>
       </ul>
       <p className="fineprint">

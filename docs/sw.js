@@ -11,13 +11,13 @@
  *  - Google Fonts: cached after first use so typography survives offline.
  *  - Anything else cross-origin (the Supabase play log) is never touched.
  */
-const VERSION = '202612241656';
+const VERSION = '202612250853';
 const PRECACHE = [
   "./",
   "./0f1a49c8e92805c2d00c9f28f9600715.txt",
   "./apple-touch-icon.png",
-  "./assets/index-9feeu1Yt.css",
-  "./assets/index-BeV0ipcq.js",
+  "./assets/index-BV5UkPmc.js",
+  "./assets/index-DA2Pwa-X.css",
   "./favicon-48.png",
   "./favicon.ico",
   "./fonts/fraunces-latin.woff2",

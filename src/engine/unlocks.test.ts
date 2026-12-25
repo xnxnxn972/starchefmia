@@ -6,9 +6,10 @@ import { creditGame, loadStars, nextUnlock, unlockedIds } from './progress';
 const ALL = UNLOCKABLES.map((d) => d.id);
 
 describe('reward dishes', () => {
-  it('are valid, one per course, at 50/100/200/500/1000 stars', () => {
+  it('are valid, one per cuisine, at 20/50/100/200/500/1000 stars', () => {
     expect(validateCatalog()).toEqual([]);
-    expect(UNLOCKABLES.map((d) => d.unlockStars)).toEqual([50, 100, 200, 500, 1000]);
+    expect(UNLOCKABLES.map((d) => d.unlockStars)).toEqual([20, 50, 100, 200, 500, 1000]);
+    expect(new Set(UNLOCKABLES.map((d) => d.cuisine)).size).toBe(6);
     expect(new Set(UNLOCKABLES.map((d) => d.course)).size).toBe(5);
   });
 
@@ -75,19 +76,35 @@ describe('star bank', () => {
   afterEach(() => delete (globalThis as { localStorage?: unknown }).localStorage);
 
   it('adds each game once and unlocks at the milestones', () => {
-    expect(nextUnlock(0)).toEqual({ dish: UNLOCKABLES[0], starsLeft: 50 });
+    expect(nextUnlock(0)).toEqual({ dish: UNLOCKABLES[0], starsLeft: 20 });
     let seed = 1000;
-    let unlockedAt = 0;
+    const unlockedAt: number[] = [];
     for (let i = 0; i < 11; i++) {
       const c = creditGame(seed++, 460); // 4.60 stars
-      if (c.newlyUnlocked.length) unlockedAt = i + 1;
+      if (c.newlyUnlocked.length) unlockedAt.push(i + 1);
     }
-    expect(unlockedAt).toBe(11); // 11 × 4.60 = 50.6 stars
-    expect(unlockedIds(loadStars().totalHundredths)).toEqual(['fr-dessert-04']);
+    expect(unlockedAt).toEqual([5, 11]); // 5 × 4.60 = 23 stars, 11 × 4.60 = 50.6
+    expect(unlockedIds(loadStars().totalHundredths)).toEqual(['mx-appetizer-04', 'fr-dessert-04']);
     // The same game again (a refresh) changes nothing.
     const total = loadStars().totalHundredths;
     creditGame(1005, 460);
     expect(loadStars().totalHundredths).toBe(total);
     expect(loadStars().games).toBe(11);
+  });
+
+  const names = (seed: number) => creditGame(seed, 450).newlyUnlocked.map((d) => d.id);
+
+  it('announces a dish added later once to players already past its milestone', () => {
+    // A bank saved by the version with five rewards, 60 stars in: the tart was announced then.
+    store.set('fsc.stars.v1', JSON.stringify({ totalHundredths: 6000, games: 13, counted: [1] }));
+    expect(names(2001)).toEqual(['mx-appetizer-04']);
+    expect(names(2002)).toEqual([]);
+    expect(loadStars().totalHundredths).toBe(6900);
+  });
+
+  it('announces it together with a milestone reached in the same game', () => {
+    store.set('fsc.stars.v1', JSON.stringify({ totalHundredths: 4700, games: 10, counted: [] }));
+    expect(names(2101)).toEqual(['mx-appetizer-04', 'fr-dessert-04']);
+    expect(names(2102)).toEqual([]);
   });
 });

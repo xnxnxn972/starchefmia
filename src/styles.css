@@ -1556,6 +1556,7 @@ textarea {
   background: linear-gradient(90deg, #e0b04a, #c9952b);
 }
 .star-next {
+  text-wrap: balance;
   margin: 6px 0 0;
   font-size: 0.82rem;
   color: var(--ink-2);

@@ -29,8 +29,8 @@ export function StarProgress({ totalHundredths, gained }: { totalHundredths: num
   );
 }
 
-/** "Congratulations on reaching 50 stars – you unlocked Lemon Tart". */
-export function UnlockBanner({ dishes }: { dishes: Dish[] }) {
+/** "Congratulations on reaching 50 stars! You unlocked Lemon Tart", or "New reward dish!" for one added below a total the player already had. */
+export function UnlockBanner({ dishes, before }: { dishes: Dish[]; before: number }) {
   if (!dishes.length) return null;
   return (
     <div className="unlock-banner" role="status">
@@ -40,7 +40,11 @@ export function UnlockBanner({ dishes }: { dishes: Dish[] }) {
             <DishArt dish={d} />
           </span>
           <p>
-            <strong>Congratulations on reaching {d.unlockStars!.toLocaleString('en-US')} stars!</strong>
+            <strong>
+              {d.unlockStars! <= wholeStars(before)
+                ? 'New reward dish! You already have the stars for it.'
+                : `Congratulations on reaching ${d.unlockStars!.toLocaleString('en-US')} stars!`}
+            </strong>
             <br />
             You unlocked <strong>{d.name}</strong>: {d.cuisine} {d.course === 'main' ? 'main course' : d.course}, {formatMoney(d.costCents)}, ★ {formatRating(d.ratingTenths)}.
             It can now come up when Chef Mia reveals {d.cuisine}.

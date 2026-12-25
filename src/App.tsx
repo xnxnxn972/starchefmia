@@ -541,8 +541,8 @@ function AboutGame() {
       </ul>
       <h3>Collect stars, unlock reward dishes</h3>
       <p>
-        Every finished game adds its rating to your total stars, saved on your device. Reach 50, 100, 200, 500 and 1,000
-        stars to unlock five reward dishes, one for each course, from a lemon tart to Chef Mia’s chicken biryani. Each
+        Every finished game adds its rating to your total stars, saved on your device. Reach 20, 50, 100, 200, 500 and
+        1,000 stars to unlock six reward dishes, one from each cuisine, from guacamole to Chef Mia’s chicken biryani. Each
         one gives more stars per dollar than the regular menu, and it joins the dishes Chef Mia can offer you.
       </p>
       <h3>Leaderboards and sharing</h3>
