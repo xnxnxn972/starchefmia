@@ -7,6 +7,7 @@
  * so they can never disagree with it.
  */
 import { Dish, UNLOCKABLES } from './catalog';
+import { readStored, writeStored } from './storage';
 
 const KEY = 'fsc.stars.v1';
 /** Seeds of games already counted, so a refresh on the results screen never counts twice. */
@@ -34,23 +35,11 @@ function empty(): StarBank {
 }
 
 export function loadStars(): StarBank {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (raw && Number.isFinite(raw.totalHundredths) && raw.totalHundredths >= 0 && Array.isArray(raw.counted)) {
-      return { totalHundredths: Math.floor(raw.totalHundredths), games: Number(raw.games) || 0, counted: raw.counted.slice(-MAX_REMEMBERED), ...(Array.isArray(raw.announced) ? { announced: raw.announced } : {}) };
-    }
-  } catch {
-    /* no storage or bad data: start from zero */
+  const raw = readStored(KEY) as Partial<StarBank> | null;
+  if (raw && Number.isFinite(raw.totalHundredths) && raw.totalHundredths! >= 0 && Array.isArray(raw.counted)) {
+    return { totalHundredths: Math.floor(raw.totalHundredths!), games: Number(raw.games) || 0, counted: raw.counted.slice(-MAX_REMEMBERED), ...(Array.isArray(raw.announced) ? { announced: raw.announced } : {}) };
   }
-  return empty();
-}
-
-function save(bank: StarBank) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(bank));
-  } catch {
-    /* storage unavailable: progress just won't persist */
-  }
+  return empty(); // nothing saved, or bad data
 }
 
 /** Whole stars, rounded down: what the counter shows and what milestones compare against. */
@@ -110,7 +99,7 @@ function creditOnce(seed: number, hundredths: number): GameCredit {
   }
   const after = before + Math.max(0, Math.round(hundredths));
   const had = new Set(alreadyAnnounced(bank));
-  save({
+  writeStored(KEY, {
     totalHundredths: after,
     games: bank.games + 1,
     counted: [...bank.counted, seed].slice(-MAX_REMEMBERED),

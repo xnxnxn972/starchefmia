@@ -1,5 +1,6 @@
 import { RunState, sanitizeRestored } from './engine';
 import { loadStars } from './progress';
+import { readStored as read, writeStored as write } from './storage';
 
 const RUN_KEY = 'fsc.run.v1';
 const BEST_KEY = 'fsc.best.v1';
@@ -18,24 +19,6 @@ export interface Prefs {
   restaurantName: string;
   /** Reveal sound is on by default; this remembers a mute. */
   muted: boolean;
-}
-
-function read(key: string): unknown {
-  try {
-    const s = localStorage.getItem(key);
-    return s ? JSON.parse(s) : null;
-  } catch {
-    return null;
-  }
-}
-
-function write(key: string, value: unknown) {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* storage unavailable: the game still plays, it just won't restore */
-  }
 }
 
 export type RestoreResult = { kind: 'none' } | { kind: 'ok'; run: RunState } | { kind: 'invalid' };
