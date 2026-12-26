@@ -111,6 +111,42 @@ const regionName = (() => {
   }
 })();
 
+/* ---------- Quick Service (the bonus round) ---------- */
+
+// Every row carries its build (app_version = build time, UTC), so each round is counted under
+// the rules it was played with. Add a line here when the rules change: [first build, rules].
+const QS_VERSIONS = [
+  ['2026-12-25 09:58', 'Match the picture, 7 seconds'],
+  ['2026-12-25 19:24', 'Match the picture, 10 seconds'],
+  ['2026-12-25 19:39', 'Dish names only, 10 seconds'],
+];
+
+function quickService(g) {
+  const offered = g.filter((r) => r.meta?.bonus);
+  const versionOf = (r) => QS_VERSIONS.findLastIndex(([from]) => (r.app_version || '') >= from);
+  const summary = (rows) => {
+    const played = rows.filter((r) => r.meta.bonus === 'played');
+    const sum = (key) => played.reduce((s, r) => s + (Number(r.meta[key]) || 0), 0);
+    return {
+      offered: rows.length,
+      players: new Set(rows.map((r) => r.meta.player_id || r.visit_id)).size,
+      played: played.length,
+      skipped: rows.filter((r) => r.meta.bonus === 'skipped').length,
+      // Still on the invitation or mid-round when last heard from.
+      left: rows.filter((r) => r.meta.bonus === 'offered' || r.meta.bonus === 'playing').length,
+      unavailable: rows.filter((r) => r.meta.bonus === 'unavailable').length,
+      correct: [0, 1, 2, 3].map((n) => [`${n} of 3`, played.filter((r) => Number(r.meta.bonus_correct) === n).length]),
+      avgCorrect: played.length ? sum('bonus_correct') / played.length : null,
+      avgPaid: played.length ? sum('bonus_cents') / played.length / 100 : null,
+      timedOut: played.filter((r) => Number(r.meta.bonus_ms_left) === 0).length,
+    };
+  };
+  return {
+    total: summary(offered),
+    versions: QS_VERSIONS.map(([, rules], i) => ({ rules, ...summary(offered.filter((r) => versionOf(r) === i)) })),
+  };
+}
+
 /* ---------- aggregation ---------- */
 
 function countBy(items, key) {
@@ -240,6 +276,7 @@ function aggregate(games, loads) {
 
   return {
     excludedScanners: scanners,
+    quickService: quickService(g),
     totals: {
       arrivals: l.length,
       visits: visits.length,
@@ -320,8 +357,22 @@ function tile(label, value, sub = '') {
   return `<div class="tile"><span class="tile-label">${esc(label)}</span><span class="tile-value">${esc(value)}</span>${sub ? `<span class="tile-sub">${esc(sub)}</span>` : ''}</div>`;
 }
 
+function quickServiceCard(q) {
+  const rows = [...q.versions]
+    .reverse()
+    .map(
+      (v, i) => `<tr><th scope="row">${esc(v.rules)}${i === 0 ? ' <small>live now</small>' : ''}</th><td>${v.offered}</td><td>${v.players}</td><td>${v.played}</td><td>${v.skipped}</td><td>${v.left}</td>
+        <td>${v.avgCorrect == null ? '–' : `${v.avgCorrect.toFixed(1)} of 3`}</td><td>${v.played ? v.timedOut : '–'}</td><td>${v.avgPaid == null ? '–' : `$${v.avgPaid.toFixed(2)}`}</td></tr>`,
+    )
+    .join('');
+  return `<section class="card wide"><h2>Quick Service bonus round</h2><p class="note">Offered after the third dish in a player's 2nd, 6th, 10th… game, since 25 Dec 2026. Rounds are split by rules because the difficulty changed; the averages cover played rounds only.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Rules</th><th scope="col">Offered</th><th scope="col">Players</th><th scope="col">Played</th><th scope="col">Skipped</th><th scope="col">Left mid-way</th><th scope="col">Avg right</th><th scope="col">Ran out of time</th><th scope="col">Avg earned</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+
 function render(d, meta) {
   const t = d.totals;
+  const qs = d.quickService.total;
+  const qsNow = d.quickService.versions.at(-1);
   const shortDay = (k) => k.slice(5);
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -350,6 +401,9 @@ h1{font:700 1.6rem Georgia,serif;margin:0}h2{font-size:.95rem;margin:0 0 10px}
 .col{flex:1 0 18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
 .col:hover .col-bar{opacity:.75}.col-bar{width:70%;max-width:34px;background:var(--bar);border-radius:4px 4px 0 0;min-height:1px}
 .col-val{font-size:.7rem;color:var(--ink2);font-variant-numeric:tabular-nums}.col-label{font-size:.65rem;color:var(--ink2);margin-top:4px;white-space:nowrap}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}thead th{border-top:0;color:var(--ink2);font-weight:400;font-size:.78rem}
+th:first-child{text-align:left;padding-left:0}tbody th{font-weight:600}tbody th small{color:var(--ink2);font-weight:400;margin-left:4px}
 .empty{color:var(--ink2);font-size:.85rem}
 footer{color:var(--ink2);font-size:.75rem;margin-top:18px}
 </style></head><body><main>
@@ -379,6 +433,9 @@ ${barList('Source detail', d.sourceDetail)}
 ${barList('Countries', d.countries, { note: 'From the request (Cloudflare), no IP stored' })}
 ${barList('Devices', d.devices)}
 ${barList('Platforms', d.platforms)}
+${quickServiceCard(d.quickService)}
+${barList('Quick Service: what players did', qs.offered ? [['Played', qs.played], ['Skipped', qs.skipped], ['Left mid-way', qs.left], ...(qs.unavailable ? [["Pictures didn't load", qs.unavailable]] : [])] : [], { note: 'Every round offered, all rules' })}
+${barList('Quick Service: orders right', qsNow.played ? qsNow.correct : [], { note: `Rounds played under the live rules: ${qsNow.rules.toLowerCase()}` })}
 ${barList('Share outcomes', d.shareResults, { note: 'Per game; "cancelled" = share sheet closed' })}
 ${columnChart('Final scores', d.scoreHistogram, { note: 'Finished games, by 0.1 star' })}
 ${barList('Most-served dishes', d.topDishes, { note: 'Every course served, all games' })}
