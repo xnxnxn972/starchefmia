@@ -123,6 +123,19 @@ describe('link tags in the address bar', () => {
     expect(lastGame().meta.src).toBeUndefined();
   });
 
+  it('keeps a completed share when the sheet is opened again and closed', async () => {
+    const t = await open(AD, { referrer: FB });
+    t.trackGameStart(6);
+    t.trackGameEnd(476, 5000);
+    t.trackShare('cancelled');
+    vi.advanceTimersByTime(500);
+    expect(lastGame()).toMatchObject({ shared: true, share_result: 'cancelled' });
+    t.trackShare('copied');
+    t.trackShare('cancelled');
+    vi.advanceTimersByTime(500);
+    expect(lastGame()).toMatchObject({ share_result: 'copied', meta: { share_copied: true, share_cancelled: true } });
+  });
+
   it('still credits a second click on the ad, and a search visit', async () => {
     await open(AD, { referrer: FB });
     minutes(60);

@@ -653,10 +653,13 @@ textarea {
   font-size: 0.78rem;
   color: var(--ink-2);
 }
-.best-line {
+p.best-line {
   margin: 6px 0 0;
   color: var(--ink-2);
   font-size: 0.9rem;
+}
+span.best-line {
+  white-space: nowrap;
 }
 .best-line strong {
   color: var(--aubergine);
@@ -816,6 +819,21 @@ textarea {
   padding: 10px;
   font-size: 0.85rem;
   background: var(--porcelain);
+}
+.share-card {
+  width: 100%;
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+.share-card img {
+  display: block;
+  width: min(100%, 260px);
+  height: auto;
+  margin: 0 auto 6px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(80, 50, 30, 0.18);
 }
 .share-status {
   margin: 0;
@@ -1560,6 +1578,48 @@ textarea {
   margin: 6px 0 0;
   font-size: 0.82rem;
   color: var(--ink-2);
+}
+/* What the score is worth next to other players' (src/engine/achievements.ts). */
+.achievement {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  margin: 4px auto 6px;
+  padding: 6px 16px 6px 12px;
+  border-radius: 999px;
+  background: #fff1c9;
+  border: 1px solid #e8c873;
+  color: #5d3f08;
+  text-align: left;
+  line-height: 1.2;
+}
+.achievement strong {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+.achievement-line {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.achievement-emoji {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+/* The rare ones stand out more. */
+.achievement.top5,
+.achievement.top1,
+.achievement.top01 {
+  background: var(--aubergine);
+  border-color: var(--aubergine);
+  color: #ffe3a1;
+}
+.achievement.perfect {
+  background: linear-gradient(100deg, #f3c74f, #ffe9a8 50%, #f3c74f);
+  border: 2px solid #b8860b;
+  box-shadow: 0 2px 12px rgba(201, 149, 43, 0.45);
 }
 .unlock-banner {
   width: 100%;

@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { catalog, COURSE_LABEL, COURSES, Course, getDish } from './engine/catalog';
 import { CoursePlaceholder } from './art/FoodArt';
+import { achievementFor } from './engine/achievements';
 import { formatMoney, formatRating, formatStars, scoreHundredths } from './engine/engine';
+import { SHARE_URL } from './shareText';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -11,7 +13,7 @@ function orderedDishes(picks: string[]) {
   return COURSES.map((c) => picks.map(getDish).find((d) => d.course === c)!).filter(Boolean);
 }
 
-export { shareText } from './shareText';
+export { shareMessage, shareText } from './shareText';
 
 /** The same course illustration the game shows for dishes without art, as an image URL. */
 function placeholderSrc(course: Course): string {
@@ -66,20 +68,35 @@ export async function shareImage(picks: string[], restaurantName: string, budget
   const name = restaurantName.trim() || 'Opening night';
   ctx.fillText(name.length > 26 ? name.slice(0, 25) + '…' : name, W / 2, 188);
 
+  // With an achievement, everything below the name moves a little to make room for its ribbon.
+  const earned = achievementFor(scoreHundredths(picks));
+  const scoreY = earned ? 326 : 355;
   const score = formatStars(scoreHundredths(picks));
   ctx.font = `800 140px ${sans}`; // Fraunces turns hairline-thin at display sizes
   ctx.fillStyle = '#b8323a';
-  ctx.fillText(score, W / 2 - 40, 355);
+  ctx.fillText(score, W / 2 - 40, scoreY);
   ctx.font = `600 56px ${sans}`;
   ctx.fillStyle = '#6d5a62';
-  ctx.fillText('/ 5', W / 2 + 170, 355);
+  ctx.fillText('/ 5', W / 2 + 170, scoreY);
+
+  if (earned) {
+    const label = `${earned.title} · ${earned.line}`;
+    ctx.font = `800 40px ${sans}`;
+    const w = Math.min(W - 140, ctx.measureText(label).width + 88);
+    ctx.fillStyle = '#5a2343';
+    roundRect(ctx, (W - w) / 2, 356, w, 74, 37);
+    ctx.fill();
+    ctx.fillStyle = '#ffe3a1';
+    ctx.fillText(label, W / 2, 407);
+  }
 
   const spent = picks.reduce((s, id) => s + getDish(id).costCents, 0);
   ctx.font = `500 34px ${sans}`;
+  ctx.fillStyle = '#6d5a62';
   ctx.fillText(
     `Spent ${formatMoney(spent)} of ${formatMoney(budgetCents)} · ${formatMoney(budgetCents - spent)} saved`,
     W / 2,
-    420,
+    earned ? 476 : 420,
   );
 
   const dishes = orderedDishes(picks);
@@ -88,8 +105,9 @@ export async function shareImage(picks: string[], restaurantName: string, budget
     // Fallback art is only needed if a real image is missing; it's cheap, so prepare it for every row.
     Promise.all(dishes.map((d) => loadImage(placeholderSrc(d.course)))),
   ]);
-  const rowH = 156;
-  let y = 462;
+  const rowH = earned ? 146 : 156;
+  const artH = rowH - 4;
+  let y = earned ? 500 : 462;
   dishes.forEach((d, i) => {
     ctx.fillStyle = '#fffaf2';
     roundRect(ctx, 70, y, W - 140, rowH - 18, 28);
@@ -99,10 +117,10 @@ export async function shareImage(picks: string[], restaurantName: string, budget
     const cy = y + (rowH - 18) / 2;
     if (img) {
       // Transparent cutout that includes its plate: draw it whole, no clipping.
-      ctx.drawImage(img, cx - 76, cy - 76, 152, 152);
+      ctx.drawImage(img, cx - artH / 2, cy - artH / 2, artH, artH);
     } else if (placeholders[i]) {
       // Real art failed or doesn't exist yet: draw the course illustration, as in the game.
-      ctx.drawImage(placeholders[i]!, cx - 72, cy - 72, 144, 144);
+      ctx.drawImage(placeholders[i]!, cx - artH / 2 + 4, cy - artH / 2 + 4, artH - 8, artH - 8);
     } else {
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
@@ -155,20 +173,41 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 
 export type ShareOutcome = 'shared' | 'cancelled' | 'unsupported';
 
-export async function nativeShare(text: string, image: Blob | null): Promise<ShareOutcome> {
-  if (typeof navigator.share !== 'function') return 'unsupported';
+export interface ShareReport {
+  outcome: ShareOutcome;
+  /** What was handed to the share sheet: the link with its preview card, or the picture card. */
+  sent: 'link' | 'picture' | null;
+  /** How long the sheet was open. Tells a player who looked and closed it from one that failed at once. */
+  ms: number;
+  /** The browser's own name for what went wrong, if anything did. */
+  error: string | null;
+}
+
+/** iPhones and iPads (which call themselves a Mac with a touch screen). */
+export function sharesLinkOnly(): boolean {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+/**
+ * Opens the phone's share sheet. Call it straight from the tap: the browser only allows it for a
+ * moment afterwards, so the picture has to be ready beforehand.
+ *
+ * iPhones get the link on its own rather than the picture. Up to 31 Dec 2026 only 2 of 25 iPhone
+ * shares went through with the picture attached, and a friend who got one had no link to tap.
+ */
+export async function nativeShare(message: string, image: Blob | null): Promise<ShareReport> {
+  if (typeof navigator.share !== 'function') return { outcome: 'unsupported', sent: null, ms: 0, error: 'no share' };
+  const file = image && !sharesLinkOnly() ? new File([image], 'my-opening-night-menu.png', { type: 'image/png' }) : null;
+  const withPicture = !!file && !!navigator.canShare?.({ files: [file] });
+  const sent = withPicture ? 'picture' : 'link';
+  const from = Date.now();
   try {
-    if (image) {
-      const file = new File([image], 'my-opening-night-menu.png', { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ text, files: [file] });
-        return 'shared';
-      }
-    }
-    await navigator.share({ text });
-    return 'shared';
+    // With a picture the link rides in the text, because many apps drop a separate link then.
+    await navigator.share(withPicture ? { text: `${message}\n${SHARE_URL}`, files: [file!] } : { text: message, url: SHARE_URL });
+    return { outcome: 'shared', sent, ms: Date.now() - from, error: null };
   } catch (e) {
-    return (e as Error)?.name === 'AbortError' ? 'cancelled' : 'unsupported';
+    const error = (e as Error)?.name || 'unknown';
+    return { outcome: error === 'AbortError' ? 'cancelled' : 'unsupported', sent, ms: Date.now() - from, error };
   }
 }
 

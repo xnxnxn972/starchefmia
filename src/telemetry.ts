@@ -392,11 +392,17 @@ export function trackGameEnd(scoreHundredths: number, spentCents: number): void 
   schedule();
 }
 
-/** shared | cancelled | unsupported | copied | downloaded */
+/** Outcomes where something actually left the game. */
+const SHARE_DONE = ['shared', 'copied', 'downloaded'];
+
+/**
+ * shared | cancelled | unsupported | copied | downloaded. `shared` on the row means the button was
+ * tapped; `share_result` keeps the best outcome, so closing the sheet later can't undo a share.
+ */
 export function trackShare(result: string): void {
   if (suppressed || !game) return;
   game.shared = true;
-  game.share_result = result;
+  if (SHARE_DONE.includes(result) || !SHARE_DONE.includes(game.share_result ?? '')) game.share_result = result;
   game.meta[`share_${result}`] = true;
   schedule();
 }

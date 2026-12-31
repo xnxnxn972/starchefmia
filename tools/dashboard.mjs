@@ -113,6 +113,18 @@ const regionName = (() => {
 
 /* ---------- Quick Service (the bonus round) ---------- */
 
+/** Outcomes where something actually left the game; a tap on Share alone isn't one. */
+const SHARE_DONE = ['shared', 'copied', 'downloaded'];
+/** src/engine/achievements.ts, best first. */
+const ACHIEVEMENTS = [
+  ['perfect', '5-Star Chef: perfect score (5.00)'],
+  ['top01', 'Legendary Chef: top 0.1% (4.90 or more)'],
+  ['top1', 'Grand Chef: top 1% (4.80 or more)'],
+  ['top5', 'Executive Chef: top 5% (4.70 or more)'],
+  ['top10', 'Head Chef: top 10% (4.60 or more)'],
+  ['top50', 'Sous Chef: better than 50% (4.48 or more)'],
+];
+
 // Every row carries its build (app_version = build time, UTC), so each round is counted under
 // the rules it was played with. Add a line here when the rules change: [first build, rules].
 const QS_VERSIONS = [
@@ -210,6 +222,7 @@ function aggregate(games, loads) {
       games: vg.length,
       finished: vg.filter((x) => x.finished).length,
       shared: vg.some((x) => x.shared),
+      sharedDone: vg.some((x) => SHARE_DONE.some((o) => x.share_result === o || x.meta?.[`share_${o}`])),
     };
   });
 
@@ -248,6 +261,8 @@ function aggregate(games, loads) {
         ((Math.floor(Math.min(...scores) / 10) + i) / 10).toFixed(1),
       )
     : [];
+
+  const done = (r) => SHARE_DONE.some((o) => r.share_result === o || r.meta?.[`share_${o}`]);
 
   const returning = g.filter((r) => Number(r.meta?.player_visits) > 1).length;
   const players = new Set(g.map((r) => r.meta?.player_id).filter(Boolean)).size;
@@ -290,6 +305,7 @@ function aggregate(games, loads) {
       hoursPlayed: activeS.reduce((s, x) => s + x, 0) / 3600,
       avgScore: scores.length ? scores.reduce((s, x) => s + x, 0) / scores.length / 100 : null,
       sharedGames: g.filter((r) => r.shared).length,
+      completedShares: g.filter(done).length,
       appVisits: visits.filter((v) => v.channel === 'Home-screen app').length,
       installs: g.filter((r) => r.meta?.installed === true).length,
       players,
@@ -301,7 +317,8 @@ function aggregate(games, loads) {
       ['Arrived', visits.length],
       ['Started a game', playing.length],
       ['Finished a game', visits.filter((v) => v.finished > 0).length],
-      ['Shared a menu', visits.filter((v) => v.shared).length],
+      ['Tapped Share', visits.filter((v) => v.shared).length],
+      ['Completed a share', visits.filter((v) => v.sharedDone).length],
     ],
     perDayVisits: perDay(visits, (v) => v.at),
     perDayGames: perDay(g, (r) => r.created_at),
@@ -311,6 +328,31 @@ function aggregate(games, loads) {
     countries: top(countBy(visits, (v) => regionName(v.country)), 15),
     devices: countBy(visits, (v) => v.device),
     platforms: countBy(visits, (v) => v.platform),
+    shareByPhone: [
+      ['iPhone and iPad', (r) => r.platform === 'iOS'],
+      ['Android', (r) => r.platform === 'Android'],
+      ['Computer', (r) => !['iOS', 'Android'].includes(r.platform)],
+    ].flatMap(([label, on]) =>
+      [
+        [label + ': old share button', false],
+        [label + ': new share button', true],
+      ].map(([name, isNew]) => {
+        const rows = finished.filter((r) => on(r) && !!r.meta?.achievement === isNew);
+        return { name, finished: rows.length, tapped: rows.filter((r) => r.shared).length, completed: rows.filter(done).length };
+      }),
+    ),
+    achievements: [...ACHIEVEMENTS, ['none', 'No achievement (below 4.48)']].map(([id, name]) => {
+      const all = finished.filter((r) => r.meta?.achievement);
+      const rows = all.filter((r) => r.meta.achievement === id);
+      return {
+        name,
+        games: rows.length,
+        share: all.length ? rows.length / all.length : null,
+        players: new Set(rows.map((r) => r.meta.player_id)).size,
+        tapped: rows.filter((r) => r.shared).length,
+        completed: rows.filter(done).length,
+      };
+    }),
     shareResults: countBy(g.filter((r) => r.share_result), (r) => r.share_result),
     scoreHistogram: binKeys.map((k) => [k, scoreBins.get(k) || 0]),
     topDishes: top(dishCounts, 10).filter(([k]) => k !== 'Other'),
@@ -369,6 +411,17 @@ function quickServiceCard(q) {
 <div class="scroll"><table><thead><tr><th scope="col">Rules</th><th scope="col">Offered</th><th scope="col">Players</th><th scope="col">Played</th><th scope="col">Skipped</th><th scope="col">Left mid-way</th><th scope="col">Avg right</th><th scope="col">Ran out of time</th><th scope="col">Avg earned</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
+function sharingCards(d) {
+  const table = (head, rows) =>
+    `<div class="scroll"><table><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows
+      .map(([name, ...cells]) => `<tr><th scope="row">${esc(name)}</th>${cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
+      .join('')}</tbody></table></div>`;
+  return `<section class="card wide"><h2>Sharing by phone</h2><p class="note">A completed share was sent, copied or saved. A tap that ends with the share menu being closed isn't one.</p>
+${table(['Phone', 'Finished games', 'Tapped Share', 'Completed'], d.shareByPhone.map((r) => [r.name, r.finished, r.tapped, r.completed]))}</section>
+<section class="card wide"><h2>Achievements</h2><p class="note">Finished games since achievements went live. "Of games" shows how often each one comes up, to check the percentages still hold.</p>
+${table(['Achievement', 'Games', 'Of games', 'Players', 'Tapped Share', 'Completed'], d.achievements.map((r) => [r.name, r.games, r.share == null ? '–' : `${(r.share * 100).toFixed(1)}%`, r.players, r.tapped, r.completed]))}</section>`;
+}
+
 function render(d, meta) {
   const t = d.totals;
   const qs = d.quickService.total;
@@ -418,7 +471,7 @@ ${tile('Games per visit', t.gamesPerPlayingVisit.toFixed(2), 'visits that played
 ${tile('Time per game', `${Math.round(t.medianActiveS)}s`, 'median, tab visible')}
 ${tile('Hours played', t.hoursPlayed.toFixed(1))}
 ${tile('Average score', t.avgScore == null ? '–' : t.avgScore.toFixed(2), 'finished games')}
-${tile('Shares', t.sharedGames, t.games ? `${pct(t.sharedGames / t.games)} of games` : '')}
+${tile('Completed shares', t.completedShares, `from ${t.sharedGames} games where Share was tapped`)}
 ${tile('Players', t.players, `${pct(t.returningGameShare)} of games after a page reload or revisit`)}
 ${tile('Next-day return', t.nextDayEligible ? `${((t.nextDayReturned / t.nextDayEligible) * 100).toFixed(1)}%` : '–', `${t.nextDayReturned} of ${t.nextDayEligible} players played again the day after their first (UTC)`)}
 ${tile('Home-screen app', t.appVisits, `visits from the installed app · ${t.installs} installs seen`)}
@@ -436,6 +489,7 @@ ${barList('Platforms', d.platforms)}
 ${quickServiceCard(d.quickService)}
 ${barList('Quick Service: what players did', qs.offered ? [['Played', qs.played], ['Skipped', qs.skipped], ['Left mid-way', qs.left], ...(qs.unavailable ? [["Pictures didn't load", qs.unavailable]] : [])] : [], { note: 'Every round offered, all rules' })}
 ${barList('Quick Service: orders right', qsNow.played ? qsNow.correct : [], { note: `Rounds played under the live rules: ${qsNow.rules.toLowerCase()}` })}
+${sharingCards(d)}
 ${barList('Share outcomes', d.shareResults, { note: 'Per game; "cancelled" = share sheet closed' })}
 ${columnChart('Final scores', d.scoreHistogram, { note: 'Finished games, by 0.1 star' })}
 ${barList('Most-served dishes', d.topDishes, { note: 'Every course served, all games' })}

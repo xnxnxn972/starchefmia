@@ -44,7 +44,7 @@ The build uses a relative base (`./`), so `docs/` works at the domain root and a
 - **Restore**: on load, the saved run is checked against the catalog version, the purchases, the money spent and the offer's legality. If any check fails, the title screen offers a clean new run with a notice; dishes are never quietly swapped.
 - **Score**: `sum(ratingTenths) × 2` hundredths, shown to two decimals (`4.48 / 5`). Money saved is shown separately and doesn't change the score. Mia's lines come only from the game state and never affect scoring.
 - **Personal best**: stored locally (stars first, then money saved).
-- **Sharing**: `navigator.share` with a PNG card made from your real menu, when the browser supports it. Otherwise the game shows **Copy text** and **Download image**. The card shows the real dishes, prices and score only: no reviews, rankings or percentiles. The share text (`src/shareText.ts`) is four short lines: name and score, a Wordle-style emoji row of the five courses in menu order, one sentence saying what the game is plus the "Can you beat my menu?" challenge, and `https://starchefmia.com/?s=share`. The full menu stays in the picture card, and the link's preview card shows the game.
+- **Sharing**: `navigator.share` with a PNG card made from your real menu, when the browser supports it. The card is drawn before the tap, so the share sheet opens at once. iPhones and iPads share the message and link without the picture (only 2 of 25 iPhone shares went through with it). If the sheet is closed or missing, the game shows **Copy message and link** and **Save picture** (on iPhones, the picture itself, to press and hold). The card shows the real dishes, prices and score, plus the achievement if there is one. The share text (`src/shareText.ts`) is a few short lines: name and score, the achievement, a Wordle-style emoji row of the five courses in menu order, one sentence saying what the game is plus the "Can you beat my menu?" challenge, and `https://starchefmia.com/?s=share`. The full menu stays in the picture card, and the link's preview card shows the game.
 
 ## Tests performed
 
@@ -62,6 +62,11 @@ Manual, in the browser at 390×844, 360×740, 1280×800 and an ~800px-wide short
 - No horizontal overflow at any width tested, and no console errors.
 
 Not tested: real iOS/Android devices, native share sheets, or a screen reader end to end. Live regions, labels and focus handling are in place but haven't been checked with VoiceOver or TalkBack.
+
+## Achievements
+
+- **Six of them**, by final score: Sous Chef (4.48 or more, better than 50% of players), Head Chef (4.60, top 10%), Executive Chef (4.70, top 5%), Grand Chef (4.80, top 1%), Legendary Chef (4.90, top 0.1%) and 5-Star Chef (a perfect 5.00). They show under the stars on the results screen, on the share card and in the share text. Code: `src/engine/achievements.ts`.
+- **The percentages are fixed cut-offs**, checked against the play log on 31 Dec 2026 with every player counted equally. The dashboard's Achievements table shows how often each one comes up, so they can be checked again if scores rise.
 
 ## Art coverage
 

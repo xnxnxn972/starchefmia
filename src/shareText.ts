@@ -1,10 +1,11 @@
 /**
  * The text that goes with a shared menu. Kept short on purpose (research notes in the
- * README): who + score, a Wordle-style emoji row of the five courses, one sentence that
- * says what the game is, the challenge, and the tagged link. The full menu with prices
+ * README): who + score, the achievement if the score earned one, a Wordle-style emoji row of
+ * the five courses, one sentence that says what the game is, the challenge, and the tagged link. The full menu with prices
  * lives in the attached picture card, and the link's preview card shows the game.
  */
 import { COURSES, Dish, getDish } from './engine/catalog';
+import { achievementFor } from './engine/achievements';
 import { formatStars, scoreHundredths } from './engine/engine';
 
 /** Always the real domain (and the ?s=share tag the dashboard counts), wherever it was played. */
@@ -73,12 +74,19 @@ export function emojiRow(picks: string[]): string {
     .join('');
 }
 
-export function shareText(picks: string[], restaurantName: string): string {
+/** Everything but the link, for share sheets that take the link separately. */
+export function shareMessage(picks: string[], restaurantName: string): string {
   const who = restaurantName.trim() || 'My restaurant';
+  const score = scoreHundredths(picks);
+  const earned = achievementFor(score);
   return [
-    `${who} ⭐ ${formatStars(scoreHundredths(picks))} / 5`,
+    `${who} ⭐ ${formatStars(score)} / 5`,
+    ...(earned ? [`${earned.emoji} ${earned.title}: ${earned.line}`] : []),
     emojiRow(picks),
     'I cooked for Chef Mia. Can you beat my menu?',
-    SHARE_URL,
   ].join('\n');
+}
+
+export function shareText(picks: string[], restaurantName: string): string {
+  return `${shareMessage(picks, restaurantName)}\n${SHARE_URL}`;
 }
