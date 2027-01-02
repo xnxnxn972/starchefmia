@@ -353,7 +353,7 @@ function aggregate(games, loads) {
         completed: rows.filter(done).length,
       };
     }),
-    shareResults: countBy(g.filter((r) => r.share_result), (r) => r.share_result),
+    shareResults: countBy(g.filter((r) => r.shared || r.share_result), (r) => r.share_result || 'no outcome'),
     scoreHistogram: binKeys.map((k) => [k, scoreBins.get(k) || 0]),
     topDishes: top(dishCounts, 10).filter(([k]) => k !== 'Other'),
   };
@@ -490,7 +490,7 @@ ${quickServiceCard(d.quickService)}
 ${barList('Quick Service: what players did', qs.offered ? [['Played', qs.played], ['Skipped', qs.skipped], ['Left mid-way', qs.left], ...(qs.unavailable ? [["Pictures didn't load", qs.unavailable]] : [])] : [], { note: 'Every round offered, all rules' })}
 ${barList('Quick Service: orders right', qsNow.played ? qsNow.correct : [], { note: `Rounds played under the live rules: ${qsNow.rules.toLowerCase()}` })}
 ${sharingCards(d)}
-${barList('Share outcomes', d.shareResults, { note: 'Per game; "cancelled" = share sheet closed' })}
+${barList('Share outcomes', d.shareResults, { note: 'Per game; "cancelled" = share sheet closed, "no outcome" = tapped, but the sheet never reported back (logged since 2 Jan)' })}
 ${columnChart('Final scores', d.scoreHistogram, { note: 'Finished games, by 0.1 star' })}
 ${barList('Most-served dishes', d.topDishes, { note: 'Every course served, all games' })}
 </div>

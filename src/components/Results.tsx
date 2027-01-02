@@ -5,7 +5,7 @@ import { loadBest, PersonalBest, recordBest } from '../engine/persist';
 import { Table } from './Table';
 import { StarIcon } from '../art/icons';
 import { copyText, downloadBlob, nativeShare, shareImage, shareMessage, sharesLinkOnly, shareText } from '../share';
-import { trackExtra, trackShare } from '../telemetry';
+import { trackExtra, trackShare, trackShareTap } from '../telemetry';
 import { bonusCents } from '../engine/bonus';
 import { achievementFor } from '../engine/achievements';
 import { creditGame, unlockedIds, wholeStars } from '../engine/progress';
@@ -117,6 +117,7 @@ export function Results({ run, restaurantName, onRestaurantName, onCookAgain, on
   }, [fallback, linkOnly, drawCard]);
 
   async function onShare() {
+    trackShareTap();
     setBusy(true);
     setShareStatus('');
     const drawn = linkOnly ? null : drawCard();

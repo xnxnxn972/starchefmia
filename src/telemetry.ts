@@ -407,6 +407,18 @@ export function trackShare(result: string): void {
   schedule();
 }
 
+/**
+ * The Share button was tapped. Sent at once, before the share sheet opens: the outcome only comes
+ * when the sheet closes, so a sheet that hangs or a player who leaves from it would go unseen.
+ * `share_result` stays empty until there is an outcome.
+ */
+export function trackShareTap(): void {
+  if (suppressed || !game) return;
+  game.shared = true;
+  game.meta.share_tapped = true;
+  pushGame(true);
+}
+
 export function trackExtra(key: string, value: unknown): void {
   if (suppressed || !game) return;
   game.meta[key] = value;

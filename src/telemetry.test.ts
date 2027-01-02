@@ -123,6 +123,19 @@ describe('link tags in the address bar', () => {
     expect(lastGame().meta.src).toBeUndefined();
   });
 
+  it('records a share tap at once, even if the sheet never reports back', async () => {
+    const t = await open(AD, { referrer: FB });
+    t.trackGameStart(1);
+    vi.advanceTimersByTime(500);
+    const before = sent.length;
+    t.trackShareTap();
+    expect(sent.length).toBe(before + 1); // no waiting: timers can stop while the sheet is open
+    expect(lastGame()).toMatchObject({ shared: true, share_result: null, meta: { share_tapped: true } });
+    t.trackShare('shared');
+    vi.advanceTimersByTime(500);
+    expect(lastGame()).toMatchObject({ shared: true, share_result: 'shared', meta: { share_tapped: true } });
+  });
+
   it('keeps a completed share when the sheet is opened again and closed', async () => {
     const t = await open(AD, { referrer: FB });
     t.trackGameStart(6);
